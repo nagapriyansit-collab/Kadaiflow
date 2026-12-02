@@ -9,8 +9,18 @@ type NavTab =
   | 'Sales Reports'
   | 'Subscription';
 
-type AuthSubView = 'login' | 'forgot-password' | 'password-reset' | 'email-verification';
-type AppScreen = 'landing' | 'auth' | 'register' | 'welcome' | 'trial-expired' | 'dashboard';
+type AuthSubView =
+  | 'login'
+  | 'forgot-password'
+  | 'password-reset'
+  | 'email-verification';
+type AppScreen =
+  | 'landing'
+  | 'auth'
+  | 'register'
+  | 'welcome'
+  | 'trial-expired'
+  | 'dashboard';
 
 type PaymentStatus = 'Paid' | 'Unpaid';
 type PaymentMethod = 'Cash' | 'UPI' | 'Card';
@@ -234,11 +244,15 @@ function CategoryManagementSection({
   const [newCategoryName, setNewCategoryName] = useState('');
   const [statusMsg, setStatusMsg] = useState('');
 
-  const [editingCategory, setEditingCategory] = useState<CategoryItem | null>(null);
+  const [editingCategory, setEditingCategory] = useState<CategoryItem | null>(
+    null
+  );
   const [editModalInput, setEditModalInput] = useState('');
   const [editModalError, setEditModalError] = useState('');
 
-  const [deletingCategory, setDeletingCategory] = useState<CategoryItem | null>(null);
+  const [deletingCategory, setDeletingCategory] = useState<CategoryItem | null>(
+    null
+  );
   const [moveTargetCategory, setMoveTargetCategory] = useState('');
 
   const handleNameFieldClick = () => {
@@ -283,7 +297,9 @@ function CategoryManagementSection({
       return;
     }
     const duplicate = categories.some(
-      (c) => c.id !== editingCategory.id && c.name.toLowerCase() === trimmed.toLowerCase()
+      (c) =>
+        c.id !== editingCategory.id &&
+        c.name.toLowerCase() === trimmed.toLowerCase()
     );
     if (duplicate) {
       setEditModalError(`Category "${trimmed}" already exists.`);
@@ -305,7 +321,9 @@ function CategoryManagementSection({
   const handleMoveAndDeleteSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!deletingCategory) return;
-    const otherCategories = categories.filter((c) => c.id !== deletingCategory.id);
+    const otherCategories = categories.filter(
+      (c) => c.id !== deletingCategory.id
+    );
     const chosenTarget =
       moveTargetCategory || otherCategories[0]?.name || 'Others';
 
@@ -324,7 +342,15 @@ function CategoryManagementSection({
     : [];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%', minWidth: 0 }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '16px',
+        width: '100%',
+        minWidth: 0,
+      }}
+    >
       <div
         style={{
           display: 'flex',
@@ -336,28 +362,21 @@ function CategoryManagementSection({
         }}
       >
         <div style={{ minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <h2 style={{ margin: 0, fontSize: isTabletView ? '18px' : '20px', fontWeight: 700, color: '#0f172a' }}>
-              Category Management
-            </h2>
-            {isTabletView && (
-              <span
-                style={{
-                  backgroundColor: '#f1f5f9',
-                  color: '#475569',
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  padding: '2px 7px',
-                  borderRadius: '999px',
-                  border: '1px solid #e2e8f0',
-                }}
-              >
-                39 / Tablet
-              </span>
-            )}
-          </div>
-          <p style={{ margin: '3px 0 0 0', fontSize: '12px', color: '#64748b' }}>
-            Organize menu categories for {restaurantName || 'Annapoorna Kitchen'}
+          <h2
+            style={{
+              margin: 0,
+              fontSize: isTabletView ? '18px' : '20px',
+              fontWeight: 700,
+              color: '#0f172a',
+            }}
+          >
+            Category Management
+          </h2>
+          <p
+            style={{ margin: '3px 0 0 0', fontSize: '12px', color: '#64748b' }}
+          >
+            Organize menu categories for{' '}
+            {restaurantName || 'Annapoorna Kitchen'}
           </p>
         </div>
 
@@ -402,7 +421,9 @@ function CategoryManagementSection({
             gap: '10px',
           }}
         >
-          <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{statusMsg}</span>
+          <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+            {statusMsg}
+          </span>
           <button
             type="button"
             onClick={() => setStatusMsg('')}
@@ -450,7 +471,9 @@ function CategoryManagementSection({
               marginBottom: '12px',
             }}
           >
-            <span style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
+            <span
+              style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}
+            >
               Categories
             </span>
             <span style={{ fontSize: '11px', color: '#64748b' }}>
@@ -470,20 +493,24 @@ function CategoryManagementSection({
             >
               <div
                 style={{
-                  fontSize: '11px',
+                  marginTop: '6px',
+                  fontSize: '14px',
                   fontWeight: 700,
-                  color: '#94a3b8',
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
+                  color: '#0f172a',
                 }}
               >
-                No categories state
-              </div>
-              <div style={{ marginTop: '6px', fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
                 No matching categories
               </div>
-              <p style={{ margin: '4px auto 14px', maxWidth: '300px', fontSize: '12px', color: '#64748b' }}>
-                Add a new category on the right or click &ldquo;Reset demo&rdquo; to restore default categories.
+              <p
+                style={{
+                  margin: '4px auto 14px',
+                  maxWidth: '300px',
+                  fontSize: '12px',
+                  color: '#64748b',
+                }}
+              >
+                Add a new category on the right or click &ldquo;Reset
+                demo&rdquo; to restore default categories.
               </p>
               <button
                 type="button"
@@ -514,10 +541,25 @@ function CategoryManagementSection({
                 }}
               >
                 <thead>
-                  <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b' }}>
-                    <th style={{ padding: '8px 6px', fontWeight: 600 }}>Category Name</th>
-                    <th style={{ padding: '8px 6px', fontWeight: 600 }}>Number of Products</th>
-                    <th style={{ padding: '8px 6px', fontWeight: 600, textAlign: 'right' }}>
+                  <tr
+                    style={{
+                      borderBottom: '1px solid #e2e8f0',
+                      color: '#64748b',
+                    }}
+                  >
+                    <th style={{ padding: '8px 6px', fontWeight: 600 }}>
+                      Category Name
+                    </th>
+                    <th style={{ padding: '8px 6px', fontWeight: 600 }}>
+                      Number of Products
+                    </th>
+                    <th
+                      style={{
+                        padding: '8px 6px',
+                        fontWeight: 600,
+                        textAlign: 'right',
+                      }}
+                    >
                       Actions
                     </th>
                   </tr>
@@ -527,16 +569,34 @@ function CategoryManagementSection({
                     const count =
                       cat.productCount +
                       products.filter(
-                        (p) => p.category.toLowerCase() === cat.name.toLowerCase()
+                        (p) =>
+                          p.category.toLowerCase() === cat.name.toLowerCase()
                       ).length;
 
                     return (
-                      <tr key={cat.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '10px 6px', fontWeight: 600, color: '#0f172a' }}>
+                      <tr
+                        key={cat.id}
+                        style={{ borderBottom: '1px solid #f1f5f9' }}
+                      >
+                        <td
+                          style={{
+                            padding: '10px 6px',
+                            fontWeight: 600,
+                            color: '#0f172a',
+                          }}
+                        >
                           {cat.name}
                         </td>
-                        <td style={{ padding: '10px 6px', color: '#475569' }}>{count}</td>
-                        <td style={{ padding: '10px 6px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        <td style={{ padding: '10px 6px', color: '#475569' }}>
+                          {count}
+                        </td>
+                        <td
+                          style={{
+                            padding: '10px 6px',
+                            textAlign: 'right',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
                           <div style={{ display: 'inline-flex', gap: '10px' }}>
                             <button
                               type="button"
@@ -579,7 +639,14 @@ function CategoryManagementSection({
           )}
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', minWidth: 0 }}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
+            minWidth: 0,
+          }}
+        >
           <form
             onSubmit={handleAddSubmit}
             style={{
@@ -593,7 +660,9 @@ function CategoryManagementSection({
               boxSizing: 'border-box',
             }}
           >
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
+            <div
+              style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}
+            >
               Add category
             </div>
 
@@ -662,14 +731,18 @@ function CategoryManagementSection({
               boxSizing: 'border-box',
             }}
           >
-            <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '12px' }}>
+            <div
+              style={{ fontWeight: 700, color: '#0f172a', fontSize: '12px' }}
+            >
               {restaurantName || 'Annapoorna Kitchen'}
             </div>
             <div>
-              Restaurant account scope • {kadaiPrefix}-CHN-00128 / {city || 'Chennai'}
+              Restaurant account scope • {kadaiPrefix}-CHN-00128 /{' '}
+              {city || 'Chennai'}
             </div>
             <div style={{ color: '#94a3b8', marginTop: '2px' }}>
-              UI prototype · Local workspace interactions · No fake pre-seeded orders
+              UI prototype · Local workspace interactions · No fake pre-seeded
+              orders
             </div>
           </div>
         </div>
@@ -679,7 +752,7 @@ function CategoryManagementSection({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="41 / Edit Category • Modal"
+          aria-label="Edit Category"
           style={{
             position: 'fixed',
             inset: 0,
@@ -707,12 +780,22 @@ function CategoryManagementSection({
               gap: '12px',
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
               <div>
-                <div style={{ fontSize: '10px', fontWeight: 700, color: '#ea580c', textTransform: 'uppercase' }}>
-                  41 / Edit Category • Modal
-                </div>
-                <h3 style={{ margin: '2px 0 0', fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>
+                <h3
+                  style={{
+                    margin: '2px 0 0',
+                    fontSize: '16px',
+                    fontWeight: 700,
+                    color: '#0f172a',
+                  }}
+                >
                   Edit category
                 </h3>
               </div>
@@ -767,12 +850,21 @@ function CategoryManagementSection({
             </div>
 
             {editModalError && (
-              <div style={{ fontSize: '12px', color: '#dc2626', fontWeight: 500 }}>
+              <div
+                style={{ fontSize: '12px', color: '#dc2626', fontWeight: 500 }}
+              >
                 {editModalError}
               </div>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '4px' }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: '8px',
+                marginTop: '4px',
+              }}
+            >
               <button
                 type="button"
                 onClick={() => setEditingCategory(null)}
@@ -813,7 +905,7 @@ function CategoryManagementSection({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="29 / Delete Category • Confirmation"
+          aria-label="Delete Category Confirmation"
           style={{
             position: 'fixed',
             inset: 0,
@@ -842,13 +934,19 @@ function CategoryManagementSection({
             }}
           >
             <div>
-              <div style={{ fontSize: '10px', fontWeight: 700, color: '#dc2626', textTransform: 'uppercase' }}>
-                29 / Delete Category • Confirmation
-              </div>
-              <h3 style={{ margin: '4px 0 2px', fontSize: '18px', fontWeight: 700, color: '#0f172a' }}>
+              <h3
+                style={{
+                  margin: '4px 0 2px',
+                  fontSize: '18px',
+                  fontWeight: 700,
+                  color: '#0f172a',
+                }}
+              >
                 Delete category?
               </h3>
-              <div style={{ fontSize: '13px', fontWeight: 600, color: '#334155' }}>
+              <div
+                style={{ fontSize: '13px', fontWeight: 600, color: '#334155' }}
+              >
                 {deletingCategory.name}
               </div>
             </div>
@@ -864,11 +962,16 @@ function CategoryManagementSection({
                 gap: '3px',
               }}
             >
-              <div style={{ fontSize: '12px', fontWeight: 700, color: '#991b1b' }}>
+              <div
+                style={{ fontSize: '12px', fontWeight: 700, color: '#991b1b' }}
+              >
                 Products in this category
               </div>
-              <div style={{ fontSize: '11px', color: '#b91c1c', lineHeight: 1.45 }}>
-                Move all products to another category before deleting. Your products and their prices will not be removed.
+              <div
+                style={{ fontSize: '11px', color: '#b91c1c', lineHeight: 1.45 }}
+              >
+                Move all products to another category before deleting. Your
+                products and their prices will not be removed.
               </div>
             </div>
 
@@ -910,7 +1013,14 @@ function CategoryManagementSection({
               </div>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '4px' }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: '10px',
+                marginTop: '4px',
+              }}
+            >
               <button
                 type="submit"
                 style={{
@@ -983,10 +1093,18 @@ function AddEditProductSection({
     product.category || categories[0] || 'Breakfast/Tiffin'
   );
   const [priceInput, setPriceInput] = useState(
-    mode === 'add' ? '' : Number.isFinite(product.price) ? product.price.toFixed(2) : '0.00'
+    mode === 'add'
+      ? ''
+      : Number.isFinite(product.price)
+      ? product.price.toFixed(2)
+      : '0.00'
   );
-  const [description, setDescription] = useState(mode === 'add' ? '' : product.description);
-  const [availableForBilling, setAvailableForBilling] = useState(product.availableForBilling);
+  const [description, setDescription] = useState(
+    mode === 'add' ? '' : product.description
+  );
+  const [availableForBilling, setAvailableForBilling] = useState(
+    product.availableForBilling
+  );
   const [formError, setFormError] = useState('');
 
   useEffect(() => {
@@ -1000,7 +1118,9 @@ function AddEditProductSection({
     } else {
       setName(product.name);
       setCategory(product.category || categories[0] || 'Breakfast/Tiffin');
-      setPriceInput(Number.isFinite(product.price) ? product.price.toFixed(2) : '0.00');
+      setPriceInput(
+        Number.isFinite(product.price) ? product.price.toFixed(2) : '0.00'
+      );
       setDescription(product.description);
       setAvailableForBilling(product.availableForBilling);
       setFormError('');
@@ -1039,18 +1159,29 @@ function AddEditProductSection({
   };
 
   const categoryDropdownOptions =
-    categories.length > 0 ? categories : ['Breakfast/Tiffin', 'Lunch', 'Dinner'];
+    categories.length > 0
+      ? categories
+      : ['Breakfast/Tiffin', 'Lunch', 'Dinner'];
 
   const hasExistingProducts = existingProducts.length > 0;
   const headingTitle =
     mode === 'edit'
       ? 'Edit product'
       : hasExistingProducts
-        ? 'Add another product'
-        : 'Add your first product';
+      ? 'Add another product'
+      : 'Add your first product';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '820px', width: '100%', minWidth: 0 }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '16px',
+        maxWidth: '820px',
+        width: '100%',
+        minWidth: 0,
+      }}
+    >
       <div>
         <div
           style={{
@@ -1062,15 +1193,26 @@ function AddEditProductSection({
           }}
         >
           <div>
-            <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: '#0f172a' }}>
+            <h2
+              style={{
+                margin: 0,
+                fontSize: '20px',
+                fontWeight: 700,
+                color: '#0f172a',
+              }}
+            >
               {headingTitle}
             </h2>
-            <p style={{ margin: '3px 0 0', fontSize: '12px', color: '#64748b' }}>
+            <p
+              style={{ margin: '3px 0 0', fontSize: '12px', color: '#64748b' }}
+            >
               {mode === 'edit'
                 ? 'Update product price, category, or POS billing visibility.'
                 : hasExistingProducts
-                  ? `You already have ${existingProducts.length} item${existingProducts.length > 1 ? 's' : ''} in your menu. Add another item alongside them.`
-                  : 'No products added yet — create your first menu item to start billing.'}
+                ? `You already have ${existingProducts.length} item${
+                    existingProducts.length > 1 ? 's' : ''
+                  } in your menu. Add another item alongside them.`
+                : 'No products added yet — create your first menu item to start billing.'}
             </p>
           </div>
           <button
@@ -1105,7 +1247,8 @@ function AddEditProductSection({
           <span>Products</span>
           <span>/</span>
           <span style={{ color: '#334155', fontWeight: 600 }}>
-            {name.trim() || (mode === 'add' ? 'New product' : 'Untitled product')}
+            {name.trim() ||
+              (mode === 'add' ? 'New product' : 'Untitled product')}
           </span>
           <span>·</span>
           <span
@@ -1122,7 +1265,8 @@ function AddEditProductSection({
             LOCAL DATA
           </span>
           <span style={{ fontSize: '11px', color: '#94a3b8' }}>
-            • {restaurantName || 'Annapoorna Kitchen'} ({kadaiPrefix}-CHN-00128 / {city || 'Chennai'})
+            • {restaurantName || 'Annapoorna Kitchen'} ({kadaiPrefix}-CHN-00128
+            / {city || 'Chennai'})
           </span>
         </div>
       </div>
@@ -1140,8 +1284,18 @@ function AddEditProductSection({
             boxSizing: 'border-box',
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#0f172a' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '8px',
+              flexWrap: 'wrap',
+            }}
+          >
+            <span
+              style={{ fontSize: '12px', fontWeight: 700, color: '#0f172a' }}
+            >
               Already in your menu ({existingProducts.length})
             </span>
             <span style={{ fontSize: '11px', color: '#64748b' }}>
@@ -1159,7 +1313,9 @@ function AddEditProductSection({
                   style={{
                     backgroundColor: isSelected ? '#fff7ed' : '#f8fafc',
                     color: '#0f172a',
-                    border: isSelected ? '1.5px solid #ea580c' : '1px solid #e2e8f0',
+                    border: isSelected
+                      ? '1.5px solid #ea580c'
+                      : '1px solid #e2e8f0',
                     borderRadius: '8px',
                     padding: '6px 10px',
                     fontSize: '11px',
@@ -1171,7 +1327,9 @@ function AddEditProductSection({
                   }}
                 >
                   <span>{item.name}</span>
-                  <span style={{ color: '#ea580c', fontWeight: 700 }}>₹{item.price.toFixed(2)}</span>
+                  <span style={{ color: '#ea580c', fontWeight: 700 }}>
+                    ₹{item.price.toFixed(2)}
+                  </span>
                 </button>
               );
             })}
@@ -1207,7 +1365,13 @@ function AddEditProductSection({
         <div>
           <label
             htmlFor="product-name-input"
-            style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: '5px' }}
+            style={{
+              display: 'block',
+              fontSize: '12px',
+              fontWeight: 600,
+              color: '#334155',
+              marginBottom: '5px',
+            }}
           >
             Product name
           </label>
@@ -1241,7 +1405,13 @@ function AddEditProductSection({
           <div style={{ minWidth: 0 }}>
             <label
               htmlFor="product-category-select"
-              style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: '5px' }}
+              style={{
+                display: 'block',
+                fontSize: '12px',
+                fontWeight: 600,
+                color: '#334155',
+                marginBottom: '5px',
+              }}
             >
               Category
             </label>
@@ -1271,7 +1441,13 @@ function AddEditProductSection({
           <div style={{ minWidth: 0 }}>
             <label
               htmlFor="product-price-input"
-              style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: '5px' }}
+              style={{
+                display: 'block',
+                fontSize: '12px',
+                fontWeight: 600,
+                color: '#334155',
+                marginBottom: '5px',
+              }}
             >
               Price (₹)
             </label>
@@ -1300,7 +1476,13 @@ function AddEditProductSection({
         <div>
           <label
             htmlFor="product-desc-input"
-            style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: '5px' }}
+            style={{
+              display: 'block',
+              fontSize: '12px',
+              fontWeight: 600,
+              color: '#334155',
+              marginBottom: '5px',
+            }}
           >
             Description (optional)
           </label>
@@ -1338,7 +1520,9 @@ function AddEditProductSection({
           }}
         >
           <div>
-            <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f172a' }}>
+            <div
+              style={{ fontSize: '13px', fontWeight: 600, color: '#0f172a' }}
+            >
               Available for billing
             </div>
             <div style={{ fontSize: '11px', color: '#64748b' }}>
@@ -1349,7 +1533,13 @@ function AddEditProductSection({
             type="checkbox"
             checked={availableForBilling}
             onChange={(e) => setAvailableForBilling(e.target.checked)}
-            style={{ width: '16px', height: '16px', accentColor: '#ea580c', cursor: 'pointer', flexShrink: 0 }}
+            style={{
+              width: '16px',
+              height: '16px',
+              accentColor: '#ea580c',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
           />
         </label>
 
@@ -1366,25 +1556,53 @@ function AddEditProductSection({
           }}
         >
           <div>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
+            <div
+              style={{
+                fontSize: '11px',
+                fontWeight: 700,
+                color: '#64748b',
+                textTransform: 'uppercase',
+              }}
+            >
               Price preview
             </div>
-            <div style={{ fontSize: '12px', color: '#475569', marginTop: '3px' }}>
+            <div
+              style={{ fontSize: '12px', color: '#475569', marginTop: '3px' }}
+            >
               Base price:{' '}
-              <strong style={{ color: '#0f172a', whiteSpace: 'nowrap' }}>₹{basePriceNum.toFixed(2)}</strong>
+              <strong style={{ color: '#0f172a', whiteSpace: 'nowrap' }}>
+                ₹{basePriceNum.toFixed(2)}
+              </strong>
             </div>
           </div>
 
           <div style={{ textAlign: 'right', flexShrink: 0 }}>
-            <div style={{ fontSize: '11px', color: '#64748b' }}>Customer pays</div>
-            <div style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a', marginTop: '2px', whiteSpace: 'nowrap' }}>
+            <div style={{ fontSize: '11px', color: '#64748b' }}>
+              Customer pays
+            </div>
+            <div
+              style={{
+                fontSize: '16px',
+                fontWeight: 700,
+                color: '#0f172a',
+                marginTop: '2px',
+                whiteSpace: 'nowrap',
+              }}
+            >
               ₹{customerPaysNum.toFixed(2)}
             </div>
           </div>
         </div>
 
         {formError && (
-          <p style={{ margin: 0, fontSize: '12px', color: '#b91c1c', fontWeight: 500 }}>
+          <p
+            style={{
+              margin: 0,
+              fontSize: '12px',
+              color: '#b91c1c',
+              fontWeight: 500,
+            }}
+          >
             {formError}
           </p>
         )}
@@ -1399,7 +1617,14 @@ function AddEditProductSection({
             paddingTop: '4px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              flexWrap: 'wrap',
+            }}
+          >
             <button
               type="submit"
               style={{
@@ -1413,7 +1638,9 @@ function AddEditProductSection({
                 cursor: 'pointer',
               }}
             >
-              {hasExistingProducts && mode === 'add' ? 'Save & add product' : 'Save product'}
+              {hasExistingProducts && mode === 'add'
+                ? 'Save & add product'
+                : 'Save product'}
             </button>
 
             <button
@@ -1489,27 +1716,57 @@ function PaymentSelectionView({
   onConfirmPayment,
   onBackToPos,
 }: PaymentSelectionViewProps) {
-  const methods: { id: PaymentMethod; title: string; subtitle: string; code: string }[] = [
-    { id: 'Cash', title: 'Cash', subtitle: 'Collect cash at counter or table', code: '07' },
-    { id: 'UPI', title: 'UPI', subtitle: 'GPay, PhonePe, Paytm, or QR scan', code: '33 / UPI' },
-    { id: 'Card', title: 'Card', subtitle: 'Debit / Credit POS card swipe', code: '35 / Card' },
+  const methods: {
+    id: PaymentMethod;
+    title: string;
+    subtitle: string;
+  }[] = [
+    {
+      id: 'Cash',
+      title: 'Cash',
+      subtitle: 'Collect cash at counter or table',
+    },
+    {
+      id: 'UPI',
+      title: 'UPI',
+      subtitle: 'GPay, PhonePe, Paytm, or QR scan',
+    },
+    {
+      id: 'Card',
+      title: 'Card',
+      subtitle: 'Debit / Credit POS card swipe',
+    },
   ];
 
-  const activeStepCode =
-    selectedMethod === 'UPI'
-      ? '33 / Payment Selection • UPI'
-      : selectedMethod === 'Card'
-        ? '35 / Payment Selection • Card'
-        : '07 / Payment Selection';
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '920px', width: '100%', minWidth: 0 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '16px',
+        maxWidth: '920px',
+        width: '100%',
+        minWidth: 0,
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '8px',
+        }}
+      >
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: '10px', fontWeight: 700, color: '#ea580c', textTransform: 'uppercase' }}>
-            {activeStepCode}
-          </div>
-          <h2 style={{ margin: '2px 0 0', fontSize: '20px', fontWeight: 700, color: '#0f172a' }}>
+          <h2
+            style={{
+              margin: '2px 0 0',
+              fontSize: '20px',
+              fontWeight: 700,
+              color: '#0f172a',
+            }}
+          >
             Payment selection ({selectedMethod})
           </h2>
         </div>
@@ -1584,13 +1841,22 @@ function PaymentSelectionView({
                   }}
                 >
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a' }}>
-                      {m.title}{' '}
-                      <span style={{ fontSize: '10px', color: '#ea580c', fontWeight: 700 }}>
-                        {m.code}
-                      </span>
+                    <div
+                      style={{
+                        fontSize: '13px',
+                        fontWeight: 700,
+                        color: '#0f172a',
+                      }}
+                    >
+                      {m.title}
                     </div>
-                    <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                    <div
+                      style={{
+                        fontSize: '11px',
+                        color: '#64748b',
+                        marginTop: '2px',
+                      }}
+                    >
                       {m.subtitle}
                     </div>
                   </div>
@@ -1599,7 +1865,9 @@ function PaymentSelectionView({
                       width: '16px',
                       height: '16px',
                       borderRadius: '999px',
-                      border: active ? '5px solid #ea580c' : '2px solid #cbd5e1',
+                      border: active
+                        ? '5px solid #ea580c'
+                        : '2px solid #cbd5e1',
                       backgroundColor: '#ffffff',
                       flexShrink: 0,
                     }}
@@ -1620,7 +1888,13 @@ function PaymentSelectionView({
             >
               <label
                 htmlFor="upi-ref-input"
-                style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#334155', marginBottom: '4px' }}
+                style={{
+                  display: 'block',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  color: '#334155',
+                  marginBottom: '4px',
+                }}
               >
                 UPI ID / UTR Reference (optional)
               </label>
@@ -1654,7 +1928,13 @@ function PaymentSelectionView({
             >
               <label
                 htmlFor="card-ref-input"
-                style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#334155', marginBottom: '4px' }}
+                style={{
+                  display: 'block',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  color: '#334155',
+                  marginBottom: '4px',
+                }}
               >
                 Card Last 4 Digits / Approval Code (optional)
               </label>
@@ -1677,18 +1957,33 @@ function PaymentSelectionView({
             </div>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '10px', paddingTop: '4px' }}>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+              gap: '10px',
+              paddingTop: '4px',
+            }}
+          >
             <div style={{ minWidth: 0 }}>
               <label
                 htmlFor="payment-order-type"
-                style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: '#334155', marginBottom: '4px' }}
+                style={{
+                  display: 'block',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  color: '#334155',
+                  marginBottom: '4px',
+                }}
               >
                 Order type
               </label>
               <select
                 id="payment-order-type"
                 value={orderType}
-                onChange={(e) => onSelectOrderType(e.target.value as OrderTypeOption)}
+                onChange={(e) =>
+                  onSelectOrderType(e.target.value as OrderTypeOption)
+                }
                 style={{
                   width: '100%',
                   boxSizing: 'border-box',
@@ -1708,7 +2003,13 @@ function PaymentSelectionView({
             <div style={{ minWidth: 0 }}>
               <label
                 htmlFor="payment-table-input"
-                style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: '#334155', marginBottom: '4px' }}
+                style={{
+                  display: 'block',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  color: '#334155',
+                  marginBottom: '4px',
+                }}
               >
                 {orderType === 'Dine-in' ? 'Table' : 'Token / Label'}
               </label>
@@ -1767,19 +2068,47 @@ function PaymentSelectionView({
                 <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                   {item.qty}x {item.product.name}
                 </span>
-                <strong style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>₹{(item.qty * item.product.price).toFixed(2)}</strong>
+                <strong style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
+                  ₹{(item.qty * item.product.price).toFixed(2)}
+                </strong>
               </div>
             ))}
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', paddingTop: '4px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', color: '#64748b' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+              fontSize: '12px',
+              paddingTop: '4px',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: '10px',
+                color: '#64748b',
+              }}
+            >
               <span>Subtotal</span>
-              <span style={{ whiteSpace: 'nowrap' }}>₹{subtotal.toFixed(2)}</span>
+              <span style={{ whiteSpace: 'nowrap' }}>
+                ₹{subtotal.toFixed(2)}
+              </span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', color: '#64748b' }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: '10px',
+                color: '#64748b',
+              }}
+            >
               <span>Method</span>
-              <span style={{ fontWeight: 600, color: '#0f172a' }}>{selectedMethod}</span>
+              <span style={{ fontWeight: 600, color: '#0f172a' }}>
+                {selectedMethod}
+              </span>
             </div>
             <div
               style={{
@@ -1794,7 +2123,9 @@ function PaymentSelectionView({
               }}
             >
               <span>Total payable</span>
-              <span style={{ color: '#ea580c', whiteSpace: 'nowrap' }}>₹{totalAmount.toFixed(2)}</span>
+              <span style={{ color: '#ea580c', whiteSpace: 'nowrap' }}>
+                ₹{totalAmount.toFixed(2)}
+              </span>
             </div>
           </div>
 
@@ -1835,15 +2166,17 @@ function PaymentSuccessView({
   onStartNewOrder,
 }: PaymentSuccessViewProps) {
   const billNo = `#${kadaiPrefix}-${transaction.orderNum}`;
-  const successLabel =
-    transaction.paymentMethod === 'UPI'
-      ? '34 / Payment Success • UPI'
-      : transaction.paymentMethod === 'Card'
-        ? '36 / Payment Success • Card'
-        : '08 / Payment Success';
 
   return (
-    <div style={{ maxWidth: '540px', margin: '12px auto', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
+    <div
+      style={{
+        maxWidth: '540px',
+        margin: '12px auto',
+        width: '100%',
+        minWidth: 0,
+        boxSizing: 'border-box',
+      }}
+    >
       <div
         style={{
           backgroundColor: '#ffffff',
@@ -1855,10 +2188,6 @@ function PaymentSuccessView({
           boxSizing: 'border-box',
         }}
       >
-        <div style={{ fontSize: '10px', fontWeight: 700, color: '#047857', textTransform: 'uppercase' }}>
-          {successLabel}
-        </div>
-
         <div
           style={{
             width: '44px',
@@ -1872,20 +2201,36 @@ function PaymentSuccessView({
             justifyContent: 'center',
             fontSize: '18px',
             fontWeight: 700,
-            marginTop: '10px',
+            marginTop: '4px',
           }}
         >
           ✓
         </div>
 
-        <h2 style={{ margin: '10px 0 4px', fontSize: '20px', fontWeight: 700, color: '#0f172a' }}>
+        <h2
+          style={{
+            margin: '10px 0 4px',
+            fontSize: '20px',
+            fontWeight: 700,
+            color: '#0f172a',
+          }}
+        >
           Payment successful
         </h2>
         <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
-          You&apos;re all paid up • Bill {billNo} • {transaction.paymentMethod} • {transaction.orderType} ({transaction.table})
+          You&apos;re all paid up • Bill {billNo} • {transaction.paymentMethod}{' '}
+          • {transaction.orderType} ({transaction.table})
         </p>
 
-        <div style={{ fontSize: '28px', fontWeight: 800, color: '#0f172a', margin: '16px 0', whiteSpace: 'nowrap' }}>
+        <div
+          style={{
+            fontSize: '28px',
+            fontWeight: 800,
+            color: '#0f172a',
+            margin: '16px 0',
+            whiteSpace: 'nowrap',
+          }}
+        >
           ₹{transaction.amount.toFixed(2)}
         </div>
 
@@ -1907,16 +2252,26 @@ function PaymentSuccessView({
           </div>
           {transaction.paymentRef && (
             <div style={{ marginTop: '4px' }}>
-              <strong>{transaction.paymentMethod} Ref:</strong> {transaction.paymentRef}
+              <strong>{transaction.paymentMethod} Ref:</strong>{' '}
+              {transaction.paymentRef}
             </div>
           )}
           <div style={{ marginTop: '4px' }}>
             <strong>Status:</strong>{' '}
-            <span style={{ color: '#047857', fontWeight: 700 }}>{transaction.payment}</span>
+            <span style={{ color: '#047857', fontWeight: 700 }}>
+              {transaction.payment}
+            </span>
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            gap: '10px',
+            flexWrap: 'wrap',
+          }}
+        >
           <button
             type="button"
             onClick={() => onViewInvoice(transaction)}
@@ -1970,12 +2325,20 @@ function OrderHistoryView({
   onGoToPos,
 }: OrderHistoryViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [paymentFilter, setPaymentFilter] = useState<'All' | PaymentMethod>('All');
-  const [orderTypeFilter, setOrderTypeFilter] = useState<'All' | OrderTypeOption>('All');
+  const [paymentFilter, setPaymentFilter] = useState<'All' | PaymentMethod>(
+    'All'
+  );
+  const [orderTypeFilter, setOrderTypeFilter] = useState<
+    'All' | OrderTypeOption
+  >('All');
   const [exportNotice, setExportNotice] = useState('');
 
-  const dineInCount = transactions.filter((t) => t.orderType === 'Dine-in').length;
-  const takeawayCount = transactions.filter((t) => t.orderType === 'Takeaway').length;
+  const dineInCount = transactions.filter(
+    (t) => t.orderType === 'Dine-in'
+  ).length;
+  const takeawayCount = transactions.filter(
+    (t) => t.orderType === 'Takeaway'
+  ).length;
 
   const filtered = useMemo(() => {
     return transactions.filter((txn) => {
@@ -1997,17 +2360,23 @@ function OrderHistoryView({
   }, [transactions, kadaiPrefix, searchQuery, paymentFilter, orderTypeFilter]);
 
   const handleExportCsv = () => {
-    const header = 'Bill Number,Order Type,Table,Payment Method,Amount,Status,Items';
+    const header =
+      'Bill Number,Order Type,Table,Payment Method,Amount,Status,Items';
     const rows = filtered.map(
       (t) =>
-        `#${kadaiPrefix}-${t.orderNum},${t.orderType},${t.table},${t.paymentMethod},${t.amount},${t.payment},"${t.items.replace(/"/g, '""')}"`
+        `#${kadaiPrefix}-${t.orderNum},${t.orderType},${t.table},${
+          t.paymentMethod
+        },${t.amount},${t.payment},"${t.items.replace(/"/g, '""')}"`
     );
     const csvContent = [header, ...rows].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `${kadaiPrefix.toLowerCase()}-order-history.csv`);
+    link.setAttribute(
+      'download',
+      `${kadaiPrefix.toLowerCase()}-order-history.csv`
+    );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -2016,7 +2385,15 @@ function OrderHistoryView({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%', minWidth: 0 }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '16px',
+        width: '100%',
+        minWidth: 0,
+      }}
+    >
       <div
         style={{
           display: 'flex',
@@ -2027,10 +2404,14 @@ function OrderHistoryView({
         }}
       >
         <div>
-          <div style={{ fontSize: '10px', fontWeight: 700, color: '#ea580c', textTransform: 'uppercase' }}>
-            09 / Order History
-          </div>
-          <h2 style={{ margin: '2px 0 0', fontSize: '20px', fontWeight: 700, color: '#0f172a' }}>
+          <h2
+            style={{
+              margin: '2px 0 0',
+              fontSize: '20px',
+              fontWeight: 700,
+              color: '#0f172a',
+            }}
+          >
             Order history
           </h2>
         </div>
@@ -2087,7 +2468,14 @@ function OrderHistoryView({
           }}
         >
           <div style={{ fontSize: '11px', color: '#64748b' }}>Dine-in</div>
-          <div style={{ fontSize: '20px', fontWeight: 700, color: '#0f172a', marginTop: '4px' }}>
+          <div
+            style={{
+              fontSize: '20px',
+              fontWeight: 700,
+              color: '#0f172a',
+              marginTop: '4px',
+            }}
+          >
             {dineInCount} orders
           </div>
         </div>
@@ -2102,7 +2490,14 @@ function OrderHistoryView({
           }}
         >
           <div style={{ fontSize: '11px', color: '#64748b' }}>Takeaway</div>
-          <div style={{ fontSize: '20px', fontWeight: 700, color: '#0f172a', marginTop: '4px' }}>
+          <div
+            style={{
+              fontSize: '20px',
+              fontWeight: 700,
+              color: '#0f172a',
+              marginTop: '4px',
+            }}
+          >
             {takeawayCount} orders
           </div>
         </div>
@@ -2122,12 +2517,23 @@ function OrderHistoryView({
           boxSizing: 'border-box',
         }}
       >
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
-          <label style={{ fontSize: '11px', color: '#475569', fontWeight: 600 }}>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '10px',
+            alignItems: 'center',
+          }}
+        >
+          <label
+            style={{ fontSize: '11px', color: '#475569', fontWeight: 600 }}
+          >
             Payment:{' '}
             <select
               value={paymentFilter}
-              onChange={(e) => setPaymentFilter(e.target.value as 'All' | PaymentMethod)}
+              onChange={(e) =>
+                setPaymentFilter(e.target.value as 'All' | PaymentMethod)
+              }
               style={{
                 padding: '5px 8px',
                 borderRadius: '6px',
@@ -2144,11 +2550,15 @@ function OrderHistoryView({
             </select>
           </label>
 
-          <label style={{ fontSize: '11px', color: '#475569', fontWeight: 600 }}>
+          <label
+            style={{ fontSize: '11px', color: '#475569', fontWeight: 600 }}
+          >
             Order type:{' '}
             <select
               value={orderTypeFilter}
-              onChange={(e) => setOrderTypeFilter(e.target.value as 'All' | OrderTypeOption)}
+              onChange={(e) =>
+                setOrderTypeFilter(e.target.value as 'All' | OrderTypeOption)
+              }
               style={{
                 padding: '5px 8px',
                 borderRadius: '6px',
@@ -2196,11 +2606,21 @@ function OrderHistoryView({
       >
         {filtered.length === 0 ? (
           <div style={{ padding: '32px 16px', textAlign: 'center' }}>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
+            <div
+              style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}
+            >
               No recorded orders yet
             </div>
-            <p style={{ margin: '6px auto 14px', maxWidth: '340px', fontSize: '12px', color: '#64748b' }}>
-              Only bills you save or complete in POS Billing appear here. No pre-filled old order history is shown.
+            <p
+              style={{
+                margin: '6px auto 14px',
+                maxWidth: '340px',
+                fontSize: '12px',
+                color: '#64748b',
+              }}
+            >
+              Only bills you save or complete in POS Billing appear here. No
+              pre-filled old order history is shown.
             </p>
             <button
               type="button"
@@ -2230,21 +2650,43 @@ function OrderHistoryView({
             }}
           >
             <thead>
-              <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b' }}>
+              <tr
+                style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b' }}
+              >
                 <th style={{ padding: '8px 6px', fontWeight: 600 }}>Bill #</th>
-                <th style={{ padding: '8px 6px', fontWeight: 600 }}>Type / Table</th>
+                <th style={{ padding: '8px 6px', fontWeight: 600 }}>
+                  Type / Table
+                </th>
                 <th style={{ padding: '8px 6px', fontWeight: 600 }}>Payment</th>
                 <th style={{ padding: '8px 6px', fontWeight: 600 }}>Total</th>
                 <th style={{ padding: '8px 6px', fontWeight: 600 }}>Status</th>
-                <th style={{ padding: '8px 6px', fontWeight: 600, textAlign: 'right' }}>Action</th>
+                <th
+                  style={{
+                    padding: '8px 6px',
+                    fontWeight: 600,
+                    textAlign: 'right',
+                  }}
+                >
+                  Action
+                </th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((txn) => {
                 const isPaid = txn.payment === 'Paid';
                 return (
-                  <tr key={txn.orderNum} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '10px 6px', fontWeight: 700, color: '#0f172a', whiteSpace: 'nowrap' }}>
+                  <tr
+                    key={txn.orderNum}
+                    style={{ borderBottom: '1px solid #f1f5f9' }}
+                  >
+                    <td
+                      style={{
+                        padding: '10px 6px',
+                        fontWeight: 700,
+                        color: '#0f172a',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
                       #{kadaiPrefix}-{txn.orderNum}
                     </td>
                     <td style={{ padding: '10px 6px', color: '#475569' }}>
@@ -2253,7 +2695,14 @@ function OrderHistoryView({
                     <td style={{ padding: '10px 6px', color: '#475569' }}>
                       {txn.paymentMethod}
                     </td>
-                    <td style={{ padding: '10px 6px', fontWeight: 700, color: '#0f172a', whiteSpace: 'nowrap' }}>
+                    <td
+                      style={{
+                        padding: '10px 6px',
+                        fontWeight: 700,
+                        color: '#0f172a',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
                       ₹{txn.amount.toFixed(2)}
                     </td>
                     <td style={{ padding: '10px 6px', whiteSpace: 'nowrap' }}>
@@ -2271,7 +2720,13 @@ function OrderHistoryView({
                         {txn.payment}
                       </span>
                     </td>
-                    <td style={{ padding: '10px 6px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                    <td
+                      style={{
+                        padding: '10px 6px',
+                        textAlign: 'right',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
                       <button
                         type="button"
                         onClick={() => onSelectOrderInvoice(txn)}
@@ -2342,18 +2797,31 @@ function OrderDetailsInvoiceView({
         }}
       >
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: '10px', fontWeight: 700, color: '#ea580c', textTransform: 'uppercase' }}>
-            {thermal80mm ? '30 / Print Receipt • 80 mm Preview' : '10 / Order Details and Invoice'}
-          </div>
-          <h2 style={{ margin: '2px 0 0', fontSize: '20px', fontWeight: 700, color: '#0f172a' }}>
-            {thermal80mm ? '80 mm thermal receipt preview' : 'Order details & invoice'}
+          <h2
+            style={{
+              margin: '2px 0 0',
+              fontSize: '20px',
+              fontWeight: 700,
+              color: '#0f172a',
+            }}
+          >
+            {thermal80mm
+              ? '80 mm thermal receipt preview'
+              : 'Order details & invoice'}
           </h2>
           <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
             Order history / {billCode}
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', flexShrink: 0 }}>
+        <div
+          style={{
+            display: 'flex',
+            gap: '8px',
+            flexWrap: 'wrap',
+            flexShrink: 0,
+          }}
+        >
           <button
             type="button"
             onClick={() => setThermal80mm((prev) => !prev)}
@@ -2393,12 +2861,11 @@ function OrderDetailsInvoiceView({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns:
-            isTabletView
-              ? 'minmax(0, 1fr)'
-              : thermal80mm
-                ? 'minmax(0, 340px) minmax(0, 1fr)'
-                : 'minmax(0, 1.35fr) minmax(300px, 0.9fr)',
+          gridTemplateColumns: isTabletView
+            ? 'minmax(0, 1fr)'
+            : thermal80mm
+            ? 'minmax(0, 340px) minmax(0, 1fr)'
+            : 'minmax(0, 1.35fr) minmax(300px, 0.9fr)',
           gap: '18px',
           alignItems: 'start',
           width: '100%',
@@ -2412,7 +2879,9 @@ function OrderDetailsInvoiceView({
             minWidth: 0,
             boxSizing: 'border-box',
             overflow: 'hidden',
-            fontFamily: thermal80mm ? 'monospace, Inter, sans-serif' : 'inherit',
+            fontFamily: thermal80mm
+              ? 'monospace, Inter, sans-serif'
+              : 'inherit',
             backgroundColor: '#ffffff',
             border: thermal80mm ? '2px dashed #94a3b8' : '1px solid #e2e8f0',
             borderRadius: thermal80mm ? '6px' : '12px',
@@ -2434,25 +2903,60 @@ function OrderDetailsInvoiceView({
             }}
           >
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ fontSize: '14px', fontWeight: 800, color: '#0f172a', letterSpacing: '0.03em', overflowWrap: 'anywhere' }}>
+              <div
+                style={{
+                  fontSize: '14px',
+                  fontWeight: 800,
+                  color: '#0f172a',
+                  letterSpacing: '0.03em',
+                  overflowWrap: 'anywhere',
+                }}
+              >
                 {(restaurantName || 'ANNAPOORNA KITCHEN').toUpperCase()}
               </div>
-              <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+              <div
+                style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}
+              >
                 24, Usman Road, T. Nagar, {city || 'Chennai'} - 600017
               </div>
-              <div style={{ fontSize: '10px', color: '#94a3b8', marginTop: '2px' }}>
+              <div
+                style={{ fontSize: '10px', color: '#94a3b8', marginTop: '2px' }}
+              >
                 GSTIN: 33ABCDE1234F1Z5 · +91 44 2434 5678
               </div>
             </div>
 
             <div style={{ textAlign: 'right', flexShrink: 0 }}>
-              <div style={{ fontSize: '10px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
+              <div
+                style={{
+                  fontSize: '10px',
+                  fontWeight: 700,
+                  color: '#64748b',
+                  textTransform: 'uppercase',
+                  whiteSpace: 'nowrap',
+                }}
+              >
                 {thermal80mm ? '80MM RECEIPT' : 'TAX INVOICE'}
               </div>
-              <div style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a', marginTop: '2px', whiteSpace: 'nowrap' }}>
+              <div
+                style={{
+                  fontSize: '15px',
+                  fontWeight: 800,
+                  color: '#0f172a',
+                  marginTop: '2px',
+                  whiteSpace: 'nowrap',
+                }}
+              >
                 {billCode}
               </div>
-              <div style={{ fontSize: '10px', color: '#64748b', marginTop: '2px', whiteSpace: 'nowrap' }}>
+              <div
+                style={{
+                  fontSize: '10px',
+                  color: '#64748b',
+                  marginTop: '2px',
+                  whiteSpace: 'nowrap',
+                }}
+              >
                 {transaction.dateTimeLabel}
               </div>
             </div>
@@ -2468,22 +2972,87 @@ function OrderDetailsInvoiceView({
               }}
             >
               <thead>
-                <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b', fontSize: '11px' }}>
+                <tr
+                  style={{
+                    borderBottom: '1px solid #e2e8f0',
+                    color: '#64748b',
+                    fontSize: '11px',
+                  }}
+                >
                   <th style={{ padding: '7px 4px', fontWeight: 600 }}>ITEM</th>
-                  <th style={{ padding: '7px 4px', fontWeight: 600, textAlign: 'right' }}>QTY</th>
-                  <th style={{ padding: '7px 4px', fontWeight: 600, textAlign: 'right' }}>RATE</th>
-                  <th style={{ padding: '7px 4px', fontWeight: 600, textAlign: 'right' }}>AMT</th>
+                  <th
+                    style={{
+                      padding: '7px 4px',
+                      fontWeight: 600,
+                      textAlign: 'right',
+                    }}
+                  >
+                    QTY
+                  </th>
+                  <th
+                    style={{
+                      padding: '7px 4px',
+                      fontWeight: 600,
+                      textAlign: 'right',
+                    }}
+                  >
+                    RATE
+                  </th>
+                  <th
+                    style={{
+                      padding: '7px 4px',
+                      fontWeight: 600,
+                      textAlign: 'right',
+                    }}
+                  >
+                    AMT
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {transaction.lineItems.map((line, idx) => (
-                  <tr key={`${line.name}-${idx}`} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '8px 4px', fontWeight: 600, color: '#0f172a', overflowWrap: 'anywhere' }}>{line.name}</td>
-                    <td style={{ padding: '8px 4px', textAlign: 'right', color: '#475569' }}>{line.qty}</td>
-                    <td style={{ padding: '8px 4px', textAlign: 'right', color: '#475569', whiteSpace: 'nowrap' }}>
+                  <tr
+                    key={`${line.name}-${idx}`}
+                    style={{ borderBottom: '1px solid #f1f5f9' }}
+                  >
+                    <td
+                      style={{
+                        padding: '8px 4px',
+                        fontWeight: 600,
+                        color: '#0f172a',
+                        overflowWrap: 'anywhere',
+                      }}
+                    >
+                      {line.name}
+                    </td>
+                    <td
+                      style={{
+                        padding: '8px 4px',
+                        textAlign: 'right',
+                        color: '#475569',
+                      }}
+                    >
+                      {line.qty}
+                    </td>
+                    <td
+                      style={{
+                        padding: '8px 4px',
+                        textAlign: 'right',
+                        color: '#475569',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
                       {line.rate.toFixed(2)}
                     </td>
-                    <td style={{ padding: '8px 4px', textAlign: 'right', fontWeight: 600, color: '#0f172a', whiteSpace: 'nowrap' }}>
+                    <td
+                      style={{
+                        padding: '8px 4px',
+                        textAlign: 'right',
+                        fontWeight: 600,
+                        color: '#0f172a',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
                       {line.amount.toFixed(2)}
                     </td>
                   </tr>
@@ -2505,17 +3074,44 @@ function OrderDetailsInvoiceView({
               boxSizing: 'border-box',
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', color: '#64748b' }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: '10px',
+                color: '#64748b',
+              }}
+            >
               <span>Subtotal</span>
-              <span style={{ whiteSpace: 'nowrap' }}>₹{transaction.subtotal.toFixed(2)}</span>
+              <span style={{ whiteSpace: 'nowrap' }}>
+                ₹{transaction.subtotal.toFixed(2)}
+              </span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', color: '#64748b' }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: '10px',
+                color: '#64748b',
+              }}
+            >
               <span>Discount</span>
-              <span style={{ whiteSpace: 'nowrap' }}>₹{transaction.discount.toFixed(2)}</span>
+              <span style={{ whiteSpace: 'nowrap' }}>
+                ₹{transaction.discount.toFixed(2)}
+              </span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', color: '#64748b' }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: '10px',
+                color: '#64748b',
+              }}
+            >
               <span>Taxable amount</span>
-              <span style={{ whiteSpace: 'nowrap' }}>₹{transaction.taxableAmount.toFixed(2)}</span>
+              <span style={{ whiteSpace: 'nowrap' }}>
+                ₹{transaction.taxableAmount.toFixed(2)}
+              </span>
             </div>
             <div
               style={{
@@ -2530,7 +3126,9 @@ function OrderDetailsInvoiceView({
               }}
             >
               <span>Total paid</span>
-              <span style={{ whiteSpace: 'nowrap' }}>₹{transaction.amount.toFixed(2)}</span>
+              <span style={{ whiteSpace: 'nowrap' }}>
+                ₹{transaction.amount.toFixed(2)}
+              </span>
             </div>
           </div>
 
@@ -2562,7 +3160,15 @@ function OrderDetailsInvoiceView({
             fontSize: '12px',
           }}
         >
-          <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a', marginBottom: '2px', textAlign: 'center' }}>
+          <div
+            style={{
+              fontSize: '14px',
+              fontWeight: 700,
+              color: '#0f172a',
+              marginBottom: '2px',
+              textAlign: 'center',
+            }}
+          >
             Order information
           </div>
 
@@ -2570,9 +3176,14 @@ function OrderDetailsInvoiceView({
             ['Status', transaction.payment],
             ['Bill number', billCode],
             ['Order type', `${transaction.orderType} · ${transaction.table}`],
-            ['Items', String(transaction.lineItems.reduce((s, l) => s + l.qty, 0))],
+            [
+              'Items',
+              String(transaction.lineItems.reduce((s, l) => s + l.qty, 0)),
+            ],
             ['Payment method', transaction.paymentMethod],
-            ...(transaction.paymentRef ? [['Reference', transaction.paymentRef]] : []),
+            ...(transaction.paymentRef
+              ? [['Reference', transaction.paymentRef]]
+              : []),
             ['Cashier', transaction.cashier],
             ['Customer', transaction.customer],
             ['Device', transaction.device],
@@ -2672,17 +3283,40 @@ function ExportLocalDataView({
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     setExportedStatus('Exported local JSON snapshot.');
-    onConfirmLocalAction('Local JSON snapshot saved & exported from this device.');
+    onConfirmLocalAction(
+      'Local JSON snapshot saved & exported from this device.'
+    );
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '680px', width: '100%', minWidth: 0 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '16px',
+        maxWidth: '680px',
+        width: '100%',
+        minWidth: 0,
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '8px',
+        }}
+      >
         <div>
-          <div style={{ fontSize: '10px', fontWeight: 700, color: '#ea580c', textTransform: 'uppercase' }}>
-            32 / Export • Local Data
-          </div>
-          <h2 style={{ margin: '2px 0 0', fontSize: '20px', fontWeight: 700, color: '#0f172a' }}>
+          <h2
+            style={{
+              margin: '2px 0 0',
+              fontSize: '20px',
+              fontWeight: 700,
+              color: '#0f172a',
+            }}
+          >
             Export local workspace data
           </h2>
         </div>
@@ -2721,7 +3355,9 @@ function ExportLocalDataView({
           Local records ready on this device
         </div>
         <div style={{ fontSize: '12px', color: '#475569' }}>
-          • Categories: <strong>{categories.length}</strong> · Menu items: <strong>{products.length}</strong> · Recorded orders: <strong>{transactions.length}</strong>
+          • Categories: <strong>{categories.length}</strong> · Menu items:{' '}
+          <strong>{products.length}</strong> · Recorded orders:{' '}
+          <strong>{transactions.length}</strong>
         </div>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <button
@@ -2767,7 +3403,9 @@ function SalesReportsAndOfflineView({
   onToggleOfflineMode,
   onSyncOfflineQueue,
 }: SalesReportsAndOfflineViewProps) {
-  const [rangeFilter, setRangeFilter] = useState<'Today' | 'This Week' | 'This Month'>('Today');
+  const [rangeFilter, setRangeFilter] = useState<
+    'Today' | 'This Week' | 'This Month'
+  >('Today');
   const [syncMessage, setSyncMessage] = useState('');
 
   const totalsByMethod = useMemo(() => {
@@ -2787,9 +3425,12 @@ function SalesReportsAndOfflineView({
   const exportSalesReportCsv = () => {
     const header = 'Bill,Order Type,Method,Amount,Status';
     const body = transactions.map(
-      (t) => `#${kadaiPrefix}-${t.orderNum},${t.orderType},${t.paymentMethod},${t.amount},${t.payment}`
+      (t) =>
+        `#${kadaiPrefix}-${t.orderNum},${t.orderType},${t.paymentMethod},${t.amount},${t.payment}`
     );
-    const blob = new Blob([[header, ...body].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([[header, ...body].join('\n')], {
+      type: 'text/csv;charset=utf-8;',
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -2802,13 +3443,33 @@ function SalesReportsAndOfflineView({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%', minWidth: 0 }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '16px',
+        width: '100%',
+        minWidth: 0,
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '10px',
+        }}
+      >
         <div>
-          <div style={{ fontSize: '10px', fontWeight: 700, color: '#ea580c', textTransform: 'uppercase' }}>
-            11 / Sales Reports &amp; 12 / Offline Mode
-          </div>
-          <h2 style={{ margin: '2px 0 0', fontSize: '20px', fontWeight: 700, color: '#0f172a' }}>
+          <h2
+            style={{
+              margin: '2px 0 0',
+              fontSize: '20px',
+              fontWeight: 700,
+              color: '#0f172a',
+            }}
+          >
             Sales reports &amp; offline workspace
           </h2>
         </div>
@@ -2884,17 +3545,40 @@ function SalesReportsAndOfflineView({
         }}
       >
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: offlineModeEnabled ? '#b45309' : '#047857', textTransform: 'uppercase' }}>
-            12 / Offline Mode • {offlineModeEnabled ? 'Offline Queue Active' : 'Local Workspace Ready'}
+          <div
+            style={{
+              fontSize: '11px',
+              fontWeight: 700,
+              color: offlineModeEnabled ? '#b45309' : '#047857',
+              textTransform: 'uppercase',
+            }}
+          >
+            {offlineModeEnabled
+              ? 'Offline Queue Active'
+              : 'Local Workspace Ready'}
           </div>
-          <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a', marginTop: '2px' }}>
+          <div
+            style={{
+              fontSize: '13px',
+              fontWeight: 700,
+              color: '#0f172a',
+              marginTop: '2px',
+            }}
+          >
             {offlineModeEnabled
               ? `Billing continues offline (${transactions.length} local bills stored on device)`
               : 'All recorded bills are saved locally in your browser workspace'}
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', flexShrink: 0 }}>
+        <div
+          style={{
+            display: 'flex',
+            gap: '8px',
+            flexWrap: 'wrap',
+            flexShrink: 0,
+          }}
+        >
           <button
             type="button"
             onClick={onToggleOfflineMode}
@@ -2909,13 +3593,17 @@ function SalesReportsAndOfflineView({
               cursor: 'pointer',
             }}
           >
-            {offlineModeEnabled ? 'Disable Offline Mode' : 'Enable Offline Mode'}
+            {offlineModeEnabled
+              ? 'Disable Offline Mode'
+              : 'Enable Offline Mode'}
           </button>
           <button
             type="button"
             onClick={() => {
               onSyncOfflineQueue();
-              setSyncMessage(`Local state verified (${transactions.length} orders intact).`);
+              setSyncMessage(
+                `Local state verified (${transactions.length} orders intact).`
+              );
             }}
             style={{
               backgroundColor: '#ea580c',
@@ -2941,27 +3629,93 @@ function SalesReportsAndOfflineView({
           minWidth: 0,
         }}
       >
-        <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px', minWidth: 0 }}>
-          <div style={{ fontSize: '11px', color: '#64748b' }}>Net Recorded Sales ({rangeFilter})</div>
-          <div style={{ fontSize: '20px', fontWeight: 700, color: '#0f172a', marginTop: '4px', whiteSpace: 'nowrap' }}>
+        <div
+          style={{
+            backgroundColor: '#ffffff',
+            border: '1px solid #e2e8f0',
+            borderRadius: '10px',
+            padding: '14px',
+            minWidth: 0,
+          }}
+        >
+          <div style={{ fontSize: '11px', color: '#64748b' }}>
+            Net Recorded Sales ({rangeFilter})
+          </div>
+          <div
+            style={{
+              fontSize: '20px',
+              fontWeight: 700,
+              color: '#0f172a',
+              marginTop: '4px',
+              whiteSpace: 'nowrap',
+            }}
+          >
             ₹{grossSales.toFixed(2)}
           </div>
         </div>
-        <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px', minWidth: 0 }}>
+        <div
+          style={{
+            backgroundColor: '#ffffff',
+            border: '1px solid #e2e8f0',
+            borderRadius: '10px',
+            padding: '14px',
+            minWidth: 0,
+          }}
+        >
           <div style={{ fontSize: '11px', color: '#64748b' }}>Cash</div>
-          <div style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', marginTop: '4px', whiteSpace: 'nowrap' }}>
+          <div
+            style={{
+              fontSize: '18px',
+              fontWeight: 700,
+              color: '#0f172a',
+              marginTop: '4px',
+              whiteSpace: 'nowrap',
+            }}
+          >
             ₹{totalsByMethod.Cash.toFixed(2)}
           </div>
         </div>
-        <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px', minWidth: 0 }}>
+        <div
+          style={{
+            backgroundColor: '#ffffff',
+            border: '1px solid #e2e8f0',
+            borderRadius: '10px',
+            padding: '14px',
+            minWidth: 0,
+          }}
+        >
           <div style={{ fontSize: '11px', color: '#64748b' }}>UPI</div>
-          <div style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', marginTop: '4px', whiteSpace: 'nowrap' }}>
+          <div
+            style={{
+              fontSize: '18px',
+              fontWeight: 700,
+              color: '#0f172a',
+              marginTop: '4px',
+              whiteSpace: 'nowrap',
+            }}
+          >
             ₹{totalsByMethod.UPI.toFixed(2)}
           </div>
         </div>
-        <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px', minWidth: 0 }}>
+        <div
+          style={{
+            backgroundColor: '#ffffff',
+            border: '1px solid #e2e8f0',
+            borderRadius: '10px',
+            padding: '14px',
+            minWidth: 0,
+          }}
+        >
           <div style={{ fontSize: '11px', color: '#64748b' }}>Card</div>
-          <div style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', marginTop: '4px', whiteSpace: 'nowrap' }}>
+          <div
+            style={{
+              fontSize: '18px',
+              fontWeight: 700,
+              color: '#0f172a',
+              marginTop: '4px',
+              whiteSpace: 'nowrap',
+            }}
+          >
             ₹{totalsByMethod.Card.toFixed(2)}
           </div>
         </div>
@@ -2981,25 +3735,66 @@ function SubscriptionAndPricingView({
   onSelectPlan,
   onOpenSuperAdmin,
 }: SubscriptionAndPricingViewProps) {
-  const plans: { id: PlanCycle; price: string; cadence: string; note: string }[] = [
-    { id: 'Monthly', price: '₹699', cadence: 'Every month', note: 'POS billing, menu & categories, local history' },
-    { id: 'Quarterly', price: '₹1,899', cadence: 'Every 3 months', note: 'Save ₹198 per quarter with priority setup' },
-    { id: 'Annual', price: '₹6,999', cadence: 'Every year · Active Annual Plan (26)', note: 'Best value for multi-table kitchens & reports' },
+  const plans: {
+    id: PlanCycle;
+    price: string;
+    cadence: string;
+    note: string;
+  }[] = [
+    {
+      id: 'Monthly',
+      price: '₹699',
+      cadence: 'Every month',
+      note: 'POS billing, menu & categories, local history',
+    },
+    {
+      id: 'Quarterly',
+      price: '₹1,899',
+      cadence: 'Every 3 months',
+      note: 'Save ₹198 per quarter with priority setup',
+    },
+    {
+      id: 'Annual',
+      price: '₹6,999',
+      cadence: 'Every year · Active Annual Plan',
+      note: 'Best value for multi-table kitchens & reports',
+    },
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%', minWidth: 0 }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '16px',
+        width: '100%',
+        minWidth: 0,
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '10px',
+        }}
+      >
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: '10px', fontWeight: 700, color: '#ea580c', textTransform: 'uppercase' }}>
-            13–14 / Subscription &amp; 26 / Subscription • Active Annual Plan
-          </div>
-          <h2 style={{ margin: '2px 0 0', fontSize: '20px', fontWeight: 700, color: '#0f172a' }}>
+          <h2
+            style={{
+              margin: '2px 0 0',
+              fontSize: '20px',
+              fontWeight: 700,
+              color: '#0f172a',
+            }}
+          >
             Subscription &amp; pricing plans
           </h2>
           <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>
             Active plan: <strong>{currentPlan}</strong>
-            {currentPlan === 'Annual' ? ' (₹6,999 / year · Active)' : ''} • Restaurant transaction data stays in your local workspace
+            {currentPlan === 'Annual' ? ' (₹6,999 / year · Active)' : ''} •
+            Restaurant transaction data stays in your local workspace
           </p>
         </div>
 
@@ -3018,7 +3813,7 @@ function SubscriptionAndPricingView({
             flexShrink: 0,
           }}
         >
-          15–18 &amp; 27–28 / Super Admin →
+          Super Admin →
         </button>
       </div>
 
@@ -3049,8 +3844,23 @@ function SubscriptionAndPricingView({
               }}
             >
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>{p.id}</span>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: '8px',
+                  }}
+                >
+                  <span
+                    style={{
+                      fontSize: '14px',
+                      fontWeight: 700,
+                      color: '#0f172a',
+                    }}
+                  >
+                    {p.id}
+                  </span>
                   {isCurrent && (
                     <span
                       style={{
@@ -3068,11 +3878,28 @@ function SubscriptionAndPricingView({
                     </span>
                   )}
                 </div>
-                <div style={{ fontSize: '24px', fontWeight: 800, color: '#0f172a', marginTop: '8px', whiteSpace: 'nowrap' }}>
+                <div
+                  style={{
+                    fontSize: '24px',
+                    fontWeight: 800,
+                    color: '#0f172a',
+                    marginTop: '8px',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
                   {p.price}
                 </div>
-                <div style={{ fontSize: '11px', color: '#64748b' }}>{p.cadence}</div>
-                <p style={{ fontSize: '12px', color: '#475569', marginTop: '10px', marginBottom: 0 }}>
+                <div style={{ fontSize: '11px', color: '#64748b' }}>
+                  {p.cadence}
+                </div>
+                <p
+                  style={{
+                    fontSize: '12px',
+                    color: '#475569',
+                    marginTop: '10px',
+                    marginBottom: 0,
+                  }}
+                >
                   {p.note}
                 </p>
               </div>
@@ -3113,9 +3940,13 @@ function SuperAdminView({
   onUpdateRestaurant,
   onExitSuperAdmin,
 }: SuperAdminViewProps) {
-  const [detailsRecord, setDetailsRecord] = useState<AdminRestaurantRecord | null>(null);
-  const [editPlanRecord, setEditPlanRecord] = useState<AdminRestaurantRecord | null>(null);
-  const [editStatus, setEditStatus] = useState<'Active' | 'Trial' | 'Expired'>('Active');
+  const [detailsRecord, setDetailsRecord] =
+    useState<AdminRestaurantRecord | null>(null);
+  const [editPlanRecord, setEditPlanRecord] =
+    useState<AdminRestaurantRecord | null>(null);
+  const [editStatus, setEditStatus] = useState<'Active' | 'Trial' | 'Expired'>(
+    'Active'
+  );
   const [editPlan, setEditPlan] = useState<PlanCycle | 'Free trial'>('Monthly');
 
   const openEditPlanModal = (rec: AdminRestaurantRecord) => {
@@ -3136,17 +3967,38 @@ function SuperAdminView({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%', minWidth: 0 }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '16px',
+        width: '100%',
+        minWidth: 0,
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '10px',
+        }}
+      >
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: '10px', fontWeight: 700, color: '#ea580c', textTransform: 'uppercase' }}>
-            15–16, 18, 27 / Restaurant Details &amp; 28 / Edit Subscription Plan
-          </div>
-          <h2 style={{ margin: '2px 0 0', fontSize: '20px', fontWeight: 700, color: '#0f172a' }}>
+          <h2
+            style={{
+              margin: '2px 0 0',
+              fontSize: '20px',
+              fontWeight: 700,
+              color: '#0f172a',
+            }}
+          >
             PRCBO Tech · Super Admin
           </h2>
           <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>
-            Subscription &amp; onboarding management only — restaurant transaction records remain private in local workspaces
+            Subscription &amp; onboarding management only — restaurant
+            transaction records remain private in local workspaces
           </p>
         </div>
 
@@ -3194,7 +4046,14 @@ function SuperAdminView({
             }}
           >
             <div style={{ fontSize: '11px', color: '#64748b' }}>{label}</div>
-            <div style={{ fontSize: '20px', fontWeight: 700, color: '#0f172a', marginTop: '4px' }}>
+            <div
+              style={{
+                fontSize: '20px',
+                fontWeight: 700,
+                color: '#0f172a',
+                marginTop: '4px',
+              }}
+            >
               {val}
             </div>
           </div>
@@ -3211,7 +4070,14 @@ function SuperAdminView({
           boxSizing: 'border-box',
         }}
       >
-        <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a', marginBottom: '12px' }}>
+        <div
+          style={{
+            fontSize: '14px',
+            fontWeight: 700,
+            color: '#0f172a',
+            marginBottom: '12px',
+          }}
+        >
           Subscription lifecycle &amp; registrations
         </div>
 
@@ -3226,29 +4092,68 @@ function SuperAdminView({
         >
           <thead>
             <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b' }}>
-              <th style={{ padding: '8px 6px', fontWeight: 600 }}>Restaurant</th>
+              <th style={{ padding: '8px 6px', fontWeight: 600 }}>
+                Restaurant
+              </th>
               <th style={{ padding: '8px 6px', fontWeight: 600 }}>Plan</th>
-              <th style={{ padding: '8px 6px', fontWeight: 600 }}>Renews / Expires</th>
+              <th style={{ padding: '8px 6px', fontWeight: 600 }}>
+                Renews / Expires
+              </th>
               <th style={{ padding: '8px 6px', fontWeight: 600 }}>Status</th>
               <th style={{ padding: '8px 6px', fontWeight: 600 }}>Payment</th>
-              <th style={{ padding: '8px 6px', fontWeight: 600, textAlign: 'right' }}>Actions</th>
+              <th
+                style={{
+                  padding: '8px 6px',
+                  fontWeight: 600,
+                  textAlign: 'right',
+                }}
+              >
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody>
             {restaurants.map((r) => (
               <tr key={r.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                <td style={{ padding: '10px 6px', fontWeight: 700, color: '#0f172a' }}>
-                  {r.name} <span style={{ fontWeight: 400, color: '#64748b' }}>· {r.city}</span>
+                <td
+                  style={{
+                    padding: '10px 6px',
+                    fontWeight: 700,
+                    color: '#0f172a',
+                  }}
+                >
+                  {r.name}{' '}
+                  <span style={{ fontWeight: 400, color: '#64748b' }}>
+                    · {r.city}
+                  </span>
                 </td>
-                <td style={{ padding: '10px 6px', color: '#475569' }}>{r.plan}</td>
-                <td style={{ padding: '10px 6px', color: '#475569', whiteSpace: 'nowrap' }}>{r.renewsOrExpires}</td>
+                <td style={{ padding: '10px 6px', color: '#475569' }}>
+                  {r.plan}
+                </td>
+                <td
+                  style={{
+                    padding: '10px 6px',
+                    color: '#475569',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {r.renewsOrExpires}
+                </td>
                 <td style={{ padding: '10px 6px', whiteSpace: 'nowrap' }}>
                   <span
                     style={{
                       backgroundColor:
-                        r.status === 'Active' ? '#ecfdf5' : r.status === 'Trial' ? '#fffbeb' : '#fef2f2',
+                        r.status === 'Active'
+                          ? '#ecfdf5'
+                          : r.status === 'Trial'
+                          ? '#fffbeb'
+                          : '#fef2f2',
                       color:
-                        r.status === 'Active' ? '#047857' : r.status === 'Trial' ? '#b45309' : '#b91c1c',
+                        r.status === 'Active'
+                          ? '#047857'
+                          : r.status === 'Trial'
+                          ? '#b45309'
+                          : '#b91c1c',
                       borderRadius: '6px',
                       padding: '3px 8px',
                       fontSize: '11px',
@@ -3258,8 +4163,16 @@ function SuperAdminView({
                     {r.status}
                   </span>
                 </td>
-                <td style={{ padding: '10px 6px', color: '#475569' }}>{r.paymentState}</td>
-                <td style={{ padding: '10px 6px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                <td style={{ padding: '10px 6px', color: '#475569' }}>
+                  {r.paymentState}
+                </td>
+                <td
+                  style={{
+                    padding: '10px 6px',
+                    textAlign: 'right',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
                   <div style={{ display: 'inline-flex', gap: '10px' }}>
                     <button
                       type="button"
@@ -3274,7 +4187,7 @@ function SuperAdminView({
                         padding: 0,
                       }}
                     >
-                      Details (27)
+                      Details
                     </button>
                     <button
                       type="button"
@@ -3289,7 +4202,7 @@ function SuperAdminView({
                         padding: 0,
                       }}
                     >
-                      Edit plan (28)
+                      Edit plan
                     </button>
                   </div>
                 </td>
@@ -3329,24 +4242,51 @@ function SuperAdminView({
               overflowWrap: 'anywhere',
             }}
           >
-            <div style={{ fontSize: '10px', fontWeight: 700, color: '#2563eb', textTransform: 'uppercase' }}>
-              27 / Admin • Restaurant Registration Details
-            </div>
-            <div style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>
+            <div
+              style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}
+            >
               {detailsRecord.name}
             </div>
-            <div><strong>Owner:</strong> {detailsRecord.owner}</div>
-            <div><strong>City:</strong> {detailsRecord.city}</div>
-            <div><strong>Cuisine:</strong> {detailsRecord.cuisine}</div>
-            <div><strong>Phone:</strong> {detailsRecord.phone}</div>
-            <div><strong>Email:</strong> {detailsRecord.email}</div>
-            <div><strong>Plan:</strong> {detailsRecord.plan} ({detailsRecord.status})</div>
+            <div>
+              <strong>Owner:</strong> {detailsRecord.owner}
+            </div>
+            <div>
+              <strong>City:</strong> {detailsRecord.city}
+            </div>
+            <div>
+              <strong>Cuisine:</strong> {detailsRecord.cuisine}
+            </div>
+            <div>
+              <strong>Phone:</strong> {detailsRecord.phone}
+            </div>
+            <div>
+              <strong>Email:</strong> {detailsRecord.email}
+            </div>
+            <div>
+              <strong>Plan:</strong> {detailsRecord.plan} (
+              {detailsRecord.status})
+            </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '8px' }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                marginTop: '8px',
+              }}
+            >
               <button
                 type="button"
                 onClick={() => setDetailsRecord(null)}
-                style={{ padding: '8px 14px', borderRadius: '8px', border: 'none', backgroundColor: '#0f172a', color: '#ffffff', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  backgroundColor: '#0f172a',
+                  color: '#ffffff',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
               >
                 Close
               </button>
@@ -3384,21 +4324,37 @@ function SuperAdminView({
               gap: '12px',
             }}
           >
-            <div style={{ fontSize: '10px', fontWeight: 700, color: '#ea580c', textTransform: 'uppercase' }}>
-              28 / Admin • Edit Subscription Plan
-            </div>
-            <div style={{ fontSize: '15px', fontWeight: 700, color: '#0f172a' }}>
+            <div
+              style={{ fontSize: '15px', fontWeight: 700, color: '#0f172a' }}
+            >
               Edit plan · {editPlanRecord.name}
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: '4px' }}>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: '#334155',
+                  marginBottom: '4px',
+                }}
+              >
                 Plan
               </label>
               <select
                 value={editPlan}
-                onChange={(e) => setEditPlan(e.target.value as PlanCycle | 'Free trial')}
-                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '12px' }}
+                onChange={(e) =>
+                  setEditPlan(e.target.value as PlanCycle | 'Free trial')
+                }
+                style={{
+                  width: '100%',
+                  boxSizing: 'border-box',
+                  padding: '8px 10px',
+                  borderRadius: '8px',
+                  border: '1px solid #cbd5e1',
+                  fontSize: '12px',
+                }}
               >
                 <option value="Free trial">Free trial</option>
                 <option value="Monthly">Monthly</option>
@@ -3408,13 +4364,32 @@ function SuperAdminView({
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#334155', marginBottom: '4px' }}>
+              <label
+                style={{
+                  display: 'block',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: '#334155',
+                  marginBottom: '4px',
+                }}
+              >
                 Status
               </label>
               <select
                 value={editStatus}
-                onChange={(e) => setEditStatus(e.target.value as 'Active' | 'Trial' | 'Expired')}
-                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '12px' }}
+                onChange={(e) =>
+                  setEditStatus(
+                    e.target.value as 'Active' | 'Trial' | 'Expired'
+                  )
+                }
+                style={{
+                  width: '100%',
+                  boxSizing: 'border-box',
+                  padding: '8px 10px',
+                  borderRadius: '8px',
+                  border: '1px solid #cbd5e1',
+                  fontSize: '12px',
+                }}
               >
                 <option value="Active">Active</option>
                 <option value="Trial">Trial</option>
@@ -3422,17 +4397,41 @@ function SuperAdminView({
               </select>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '6px' }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: '8px',
+                marginTop: '6px',
+              }}
+            >
               <button
                 type="button"
                 onClick={() => setEditPlanRecord(null)}
-                style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  border: '1px solid #cbd5e1',
+                  backgroundColor: '#ffffff',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                style={{ padding: '8px 14px', borderRadius: '8px', border: 'none', backgroundColor: '#ea580c', color: '#ffffff', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  backgroundColor: '#ea580c',
+                  color: '#ffffff',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
               >
                 Save plan
               </button>
@@ -3494,31 +4493,38 @@ export default function App() {
 
   const [activeNav, setActiveNav] = useState<NavTab>('Dashboard');
   const [billingSubView, setBillingSubView] = useState<BillingSubView>('pos');
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>('Cash');
+  const [selectedPaymentMethod, setSelectedPaymentMethod] =
+    useState<PaymentMethod>('Cash');
   const [paymentRef, setPaymentRef] = useState('');
-  const [checkoutOrderType, setCheckoutOrderType] = useState<OrderTypeOption>('Dine-in');
+  const [checkoutOrderType, setCheckoutOrderType] =
+    useState<OrderTypeOption>('Dine-in');
   const [checkoutTable, setCheckoutTable] = useState('Table 04');
 
   const [menuTableMode, setMenuTableMode] = useState(false);
 
   const [transactions, setTransactions] = useState<TransactionRow[]>([]);
-  const [latestCompletedOrder, setLatestCompletedOrder] = useState<TransactionRow | null>(null);
-  const [activeInvoiceOrder, setActiveInvoiceOrder] = useState<TransactionRow | null>(null);
+  const [latestCompletedOrder, setLatestCompletedOrder] =
+    useState<TransactionRow | null>(null);
+  const [activeInvoiceOrder, setActiveInvoiceOrder] =
+    useState<TransactionRow | null>(null);
 
   const [isOpenForService, setIsOpenForService] = useState(true);
   const [offlineModeEnabled, setOfflineModeEnabled] = useState(false);
   const [currentPlan, setCurrentPlan] = useState<PlanCycle>('Monthly');
   const [superAdminMode, setSuperAdminMode] = useState(false);
-  const [adminRestaurants, setAdminRestaurants] = useState<AdminRestaurantRecord[]>(
-    INITIAL_ADMIN_RESTAURANTS
-  );
+  const [adminRestaurants, setAdminRestaurants] = useState<
+    AdminRestaurantRecord[]
+  >(INITIAL_ADMIN_RESTAURANTS);
 
-  const [paymentFilter, setPaymentFilter] = useState<'All' | PaymentStatus>('All');
+  const [paymentFilter, setPaymentFilter] = useState<'All' | PaymentStatus>(
+    'All'
+  );
   const [orderSearch, setOrderSearch] = useState('');
   const [todayRevenue, setTodayRevenue] = useState(0);
   const [todayOrdersCount, setTodayOrdersCount] = useState(0);
 
-  const [categories, setCategories] = useState<CategoryItem[]>(INITIAL_CATEGORIES);
+  const [categories, setCategories] =
+    useState<CategoryItem[]>(INITIAL_CATEGORIES);
   const [products, setProducts] = useState<MenuProduct[]>([]);
   const [productFormMode, setProductFormMode] = useState<'add' | 'edit'>('add');
   const [editingProduct, setEditingProduct] = useState<MenuProduct>({
@@ -3585,7 +4591,9 @@ export default function App() {
     );
     if (oldCat) {
       setProducts((prev) =>
-        prev.map((p) => (p.category === oldCat.name ? { ...p, category: newName } : p))
+        prev.map((p) =>
+          p.category === oldCat.name ? { ...p, category: newName } : p
+        )
       );
     }
   };
@@ -3656,7 +4664,9 @@ export default function App() {
     setLocalActionDialogMsg(`Product "${saved.name}" saved on this device.`);
     setProductBanner(
       mode === 'add'
-        ? `Added "${saved.name}" (₹${saved.price.toFixed(2)}) — ready in POS Billing.`
+        ? `Added "${saved.name}" (₹${saved.price.toFixed(
+            2
+          )}) — ready in POS Billing.`
         : `Updated "${saved.name}" (₹${saved.price.toFixed(2)}) in local data.`
     );
     setBillingSubView('pos');
@@ -3687,7 +4697,10 @@ export default function App() {
     });
   };
 
-  const cartSubtotal = cart.reduce((sum, item) => sum + item.product.price * item.qty, 0);
+  const cartSubtotal = cart.reduce(
+    (sum, item) => sum + item.product.price * item.qty,
+    0
+  );
   const cartTotal = Number(cartSubtotal.toFixed(2));
 
   const buildOrderFromCart = (status: PaymentStatus): TransactionRow => {
@@ -3699,7 +4712,9 @@ export default function App() {
       rate: c.product.price,
       amount: Number((c.qty * c.product.price).toFixed(2)),
     }));
-    const itemsSummary = cart.map((c) => `${c.qty}x ${c.product.name}`).join(', ');
+    const itemsSummary = cart
+      .map((c) => `${c.qty}x ${c.product.name}`)
+      .join(', ');
     const subtotalVal = Number(cartSubtotal.toFixed(2));
     const totalVal = Number(cartTotal.toFixed(2));
     const resolvedTable =
@@ -3735,7 +4750,9 @@ export default function App() {
     setActiveInvoiceOrder(savedOrder);
     setCart([]);
     setProductBanner(
-      `Bill #${getKadaiPrefix(displayRestaurantName)}-${savedOrder.orderNum} saved in Order History.`
+      `Bill #${getKadaiPrefix(displayRestaurantName)}-${
+        savedOrder.orderNum
+      } saved in Order History.`
     );
   };
 
@@ -3838,7 +4855,8 @@ export default function App() {
     setRegisterStatus('Your Kadai or Restaurant is Registered !');
   };
 
-  const displayRestaurantName = registeredRestaurantName || restaurantName.trim();
+  const displayRestaurantName =
+    registeredRestaurantName || restaurantName.trim();
   const displayOwnerName = registeredOwnerName || ownerName.trim();
   const displayCity = registeredCity || city.trim();
   const displayCuisine = registeredCuisine || cuisine;
@@ -3873,7 +4891,9 @@ export default function App() {
     return matchesSearch && matchesPayment;
   });
 
-  const avgOrderValue = Math.round(todayRevenue / Math.max(todayOrdersCount, 1));
+  const avgOrderValue = Math.round(
+    todayRevenue / Math.max(todayOrdersCount, 1)
+  );
 
   const maxSales = Math.max(...SALES_POINTS.map((p) => p.value));
   const minSales = Math.min(...SALES_POINTS.map((p) => p.value));
@@ -3885,36 +4905,41 @@ export default function App() {
   }).join(' ');
 
   const headerSubtitle = useMemo(() => {
-    if (superAdminMode) return '15–16, 18, 27–28 / Super Admin & Lifecycle';
+    if (superAdminMode) return 'Super Admin & Lifecycle';
     if (activeNav === 'Menu') {
       return menuTableMode
-        ? '25 / Product Management • Table View'
-        : '05 / Add/Edit Product • Menu';
+        ? 'Product Management • Table View'
+        : 'Add/Edit Product • Menu';
     }
     if (activeNav === 'Categories') {
-      return isTabletView ? '39 / Category Management • Tablet' : '38 / Category Management';
+      return isTabletView
+        ? 'Category Management • Tablet'
+        : 'Category Management';
     }
-    if (activeNav === 'Order History') return '09 / Order History';
-    if (activeNav === 'Sales Reports') return '11 / Sales Reports & 12 / Offline Mode';
-    if (activeNav === 'Subscription') return '13–14 / Subscription & 26 / Active Annual Plan';
+    if (activeNav === 'Order History') return 'Order History';
+    if (activeNav === 'Sales Reports') return 'Sales Reports & Offline Mode';
+    if (activeNav === 'Subscription') return 'Subscription & Active Annual Plan';
     if (activeNav === 'POS Billing') {
       if (billingSubView === 'payment-selection') {
-        if (selectedPaymentMethod === 'UPI') return '33 / Payment Selection • UPI';
-        if (selectedPaymentMethod === 'Card') return '35 / Payment Selection • Card';
-        return '07 / Payment Selection';
+        if (selectedPaymentMethod === 'UPI') return 'Payment Selection • UPI';
+        if (selectedPaymentMethod === 'Card') return 'Payment Selection • Card';
+        return 'Payment Selection';
       }
       if (billingSubView === 'payment-success') {
-        if (latestCompletedOrder?.paymentMethod === 'UPI') return '34 / Payment Success • UPI';
-        if (latestCompletedOrder?.paymentMethod === 'Card') return '36 / Payment Success • Card';
-        return '08 / Payment Success';
+        if (latestCompletedOrder?.paymentMethod === 'UPI')
+          return 'Payment Success • UPI';
+        if (latestCompletedOrder?.paymentMethod === 'Card')
+          return 'Payment Success • Card';
+        return 'Payment Success';
       }
-      if (billingSubView === 'invoice-detail') return '10 & 30 / Invoice & 80mm Receipt';
-      if (billingSubView === 'export-local') return '32 / Export • Local Data';
-      return '06 / POS Billing';
+      if (billingSubView === 'invoice-detail')
+        return 'Invoice & 80mm Receipt';
+      if (billingSubView === 'export-local') return 'Export • Local Data';
+      return 'POS Billing';
     }
     return isMobileView
-      ? '24 / Dashboard • Mobile'
-      : `04 / Restaurant Dashboard • ${activeNav}`;
+      ? 'Dashboard • Mobile'
+      : `Restaurant Dashboard • ${activeNav}`;
   }, [
     activeNav,
     billingSubView,
@@ -3927,10 +4952,10 @@ export default function App() {
   ]);
 
   const authHeaderLabel = useMemo(() => {
-    if (authSubView === 'forgot-password') return '19 / Forgot Password';
-    if (authSubView === 'password-reset') return '20 / Password Reset';
-    if (authSubView === 'email-verification') return '21 / Email Verification';
-    return '01 / Login';
+    if (authSubView === 'forgot-password') return 'Forgot Password';
+    if (authSubView === 'password-reset') return 'Password Reset';
+    if (authSubView === 'email-verification') return 'Email Verification';
+    return 'Login';
   }, [authSubView]);
 
   return (
@@ -3975,12 +5000,19 @@ export default function App() {
               gap: '10px',
             }}
           >
-            <div style={{ fontSize: '10px', fontWeight: 700, color: '#ea580c', textTransform: 'uppercase' }}>
-              31 / Local Action • Confirmation
+            <div style={{ fontSize: '16px', fontWeight: 700 }}>
+              Saved on this device.
             </div>
-            <div style={{ fontSize: '16px', fontWeight: 700 }}>Saved on this device.</div>
-            <div style={{ fontSize: '12px', color: '#475569' }}>{localActionDialogMsg}</div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '6px' }}>
+            <div style={{ fontSize: '12px', color: '#475569' }}>
+              {localActionDialogMsg}
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                marginTop: '6px',
+              }}
+            >
               <button
                 type="button"
                 onClick={() => setLocalActionDialogMsg('')}
@@ -4027,14 +5059,22 @@ export default function App() {
               boxShadow: '0 12px 28px rgba(15, 23, 42, 0.08)',
             }}
           >
-            <div style={{ fontSize: '10px', fontWeight: 700, color: '#dc2626', textTransform: 'uppercase' }}>
-              23 / Trial Expired
-            </div>
-            <h2 style={{ margin: '6px 0 6px', fontSize: '20px', fontWeight: 800 }}>
+            <h2
+              style={{ margin: '6px 0 6px', fontSize: '20px', fontWeight: 800 }}
+            >
               Your free trial period has ended
             </h2>
-            <p style={{ margin: '0 0 18px', fontSize: '12px', color: '#64748b', lineHeight: 1.55 }}>
-              Your restaurant menu, categories, and recorded bills remain safely stored in your local workspace. Choose a plan to renew subscription management.
+            <p
+              style={{
+                margin: '0 0 18px',
+                fontSize: '12px',
+                color: '#64748b',
+                lineHeight: 1.55,
+              }}
+            >
+              Your restaurant menu, categories, and recorded bills remain safely
+              stored in your local workspace. Choose a plan to renew
+              subscription management.
             </p>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
               <button
@@ -4105,26 +5145,52 @@ export default function App() {
             }}
           >
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div
+                style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
+              >
                 <KadaiFlowLogo size={34} />
                 <div>
-                  <div style={{ fontSize: '14px', fontWeight: 700, letterSpacing: '0.04em' }}>
+                  <div
+                    style={{
+                      fontSize: '14px',
+                      fontWeight: 700,
+                      letterSpacing: '0.04em',
+                    }}
+                  >
                     KADAI FLOW
                   </div>
-                  <div style={{ fontSize: '11px', color: '#94a3b8' }}>By PRCBO Tech</div>
+                  <div style={{ fontSize: '11px', color: '#94a3b8' }}>
+                    By PRCBO Tech
+                  </div>
                 </div>
               </div>
 
-              <h1 style={{ fontSize: '24px', fontWeight: 800, lineHeight: 1.25, marginTop: '28px', marginBottom: '10px' }}>
+              <h1
+                style={{
+                  fontSize: '24px',
+                  fontWeight: 800,
+                  lineHeight: 1.25,
+                  marginTop: '28px',
+                  marginBottom: '10px',
+                }}
+              >
                 Keep the kitchen busy. Not the billing counter.
               </h1>
-              <p style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.6, margin: 0 }}>
-                Reliable restaurant billing that keeps flowing, with or without the internet.
+              <p
+                style={{
+                  fontSize: '12px',
+                  color: '#cbd5e1',
+                  lineHeight: 1.6,
+                  margin: 0,
+                }}
+              >
+                Reliable restaurant billing that keeps flowing, with or without
+                the internet.
               </p>
             </div>
 
             <div style={{ fontSize: '11px', color: '#94a3b8' }}>
-              22 / Welcome • Your local workspace
+              Welcome • Your local workspace
             </div>
           </div>
 
@@ -4139,24 +5205,57 @@ export default function App() {
               boxSizing: 'border-box',
             }}
           >
-            <div style={{ fontSize: '10px', fontWeight: 700, color: '#ea580c', textTransform: 'uppercase' }}>
+            <div
+              style={{
+                fontSize: '10px',
+                fontWeight: 700,
+                color: '#ea580c',
+                textTransform: 'uppercase',
+              }}
+            >
               Welcome to Kadai Flow
             </div>
-            <h2 style={{ margin: '4px 0 6px', fontSize: '24px', fontWeight: 800, color: '#0f172a' }}>
+            <h2
+              style={{
+                margin: '4px 0 6px',
+                fontSize: '24px',
+                fontWeight: 800,
+                color: '#0f172a',
+              }}
+            >
               Your business stays with you.
             </h2>
-            <p style={{ margin: '0 0 20px', fontSize: '12px', color: '#64748b' }}>
-              You&apos;re all set, {displayRestaurantName || 'Annapoorna Kitchen'}
+            <p
+              style={{ margin: '0 0 20px', fontSize: '12px', color: '#64748b' }}
+            >
+              You&apos;re all set,{' '}
+              {displayRestaurantName || 'Annapoorna Kitchen'}
             </p>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '22px' }}>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px',
+                marginBottom: '22px',
+              }}
+            >
               {[
-                ['01', 'Stored on this device', 'Products, sales and reports are kept local on this device.'],
-                ['02', 'Open for business. Even offline.', 'No internet? No problem! Keep taking orders and recording payments.'],
-                ['03', 'Backups are your safety net', 'Save regular backups to your device so you can restore anytime.'],
-              ].map(([num, title, desc]) => (
+                [
+                  'Stored on this device',
+                  'Products, sales and reports are kept local on this device.',
+                ],
+                [
+                  'Open for business. Even offline.',
+                  'No internet? No problem! Keep taking orders and recording payments.',
+                ],
+                [
+                  'Backups are your safety net',
+                  'Save regular backups to your device so you can restore anytime.',
+                ],
+              ].map(([title, desc]) => (
                 <div
-                  key={num}
+                  key={title}
                   style={{
                     backgroundColor: '#ffffff',
                     border: '1px solid #e2e8f0',
@@ -4168,12 +5267,25 @@ export default function App() {
                     boxSizing: 'border-box',
                   }}
                 >
-                  <span style={{ fontSize: '11px', fontWeight: 800, color: '#ea580c', marginTop: '2px', flexShrink: 0 }}>
-                    {num}
-                  </span>
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a' }}>{title}</div>
-                    <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>{desc}</div>
+                    <div
+                      style={{
+                        fontSize: '13px',
+                        fontWeight: 700,
+                        color: '#0f172a',
+                      }}
+                    >
+                      {title}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: '11px',
+                        color: '#64748b',
+                        marginTop: '2px',
+                      }}
+                    >
+                      {desc}
+                    </div>
                   </div>
                 </div>
               ))}
@@ -4211,7 +5323,7 @@ export default function App() {
                   cursor: 'pointer',
                 }}
               >
-                Trial status (23)
+                Trial status
               </button>
             </div>
           </div>
@@ -4300,7 +5412,7 @@ export default function App() {
               </button>
             ) : (
               <span style={{ fontSize: '12px', color: '#e2e8f0' }}>
-                {screen === 'auth' ? authHeaderLabel : '02 / Restaurant Registration'}
+                {screen === 'auth' ? authHeaderLabel : 'Restaurant Registration'}
               </span>
             )}
           </header>
@@ -4385,16 +5497,33 @@ export default function App() {
                   boxShadow: '0 18px 36px rgba(0, 0, 0, 0.45)',
                 }}
               >
-                <h2 style={{ margin: '0 0 4px 0', fontSize: '20px', fontWeight: 700 }}>
+                <h2
+                  style={{
+                    margin: '0 0 4px 0',
+                    fontSize: '20px',
+                    fontWeight: 700,
+                  }}
+                >
                   Login
                 </h2>
-                <p style={{ margin: '0 0 18px 0', fontSize: '12px', color: '#cbd5e1' }}>
+                <p
+                  style={{
+                    margin: '0 0 18px 0',
+                    fontSize: '12px',
+                    color: '#cbd5e1',
+                  }}
+                >
                   KADAI FLOW • Powered by PRCBO TECH
                 </p>
 
                 <label
                   htmlFor="login-id"
-                  style={{ display: 'block', fontSize: '12px', color: '#e2e8f0', marginBottom: '6px' }}
+                  style={{
+                    display: 'block',
+                    fontSize: '12px',
+                    color: '#e2e8f0',
+                    marginBottom: '6px',
+                  }}
                 >
                   Email or Phone
                 </label>
@@ -4417,8 +5546,18 @@ export default function App() {
                   }}
                 />
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                  <label htmlFor="login-pass" style={{ fontSize: '12px', color: '#e2e8f0' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: '6px',
+                  }}
+                >
+                  <label
+                    htmlFor="login-pass"
+                    style={{ fontSize: '12px', color: '#e2e8f0' }}
+                  >
                     Password
                   </label>
                   <button
@@ -4508,7 +5647,14 @@ export default function App() {
                 </div>
 
                 {loginStatus && (
-                  <p style={{ marginTop: '12px', marginBottom: 0, fontSize: '12px', color: '#fdba74' }}>
+                  <p
+                    style={{
+                      marginTop: '12px',
+                      marginBottom: 0,
+                      fontSize: '12px',
+                      color: '#fdba74',
+                    }}
+                  >
                     {loginStatus}
                   </p>
                 )}
@@ -4530,17 +5676,35 @@ export default function App() {
                   boxShadow: '0 18px 36px rgba(0, 0, 0, 0.45)',
                 }}
               >
-                <div style={{ fontSize: '10px', fontWeight: 700, color: '#fb923c', textTransform: 'uppercase' }}>
-                  19 / Forgot Password
-                </div>
-                <h2 style={{ margin: '4px 0 4px 0', fontSize: '20px', fontWeight: 700 }}>
+                <h2
+                  style={{
+                    margin: '4px 0 4px 0',
+                    fontSize: '20px',
+                    fontWeight: 700,
+                  }}
+                >
                   Forgot password?
                 </h2>
-                <p style={{ margin: '0 0 16px 0', fontSize: '12px', color: '#cbd5e1' }}>
-                  Enter your registered email or phone number to reset your password.
+                <p
+                  style={{
+                    margin: '0 0 16px 0',
+                    fontSize: '12px',
+                    color: '#cbd5e1',
+                  }}
+                >
+                  Enter your registered email or phone number to reset your
+                  password.
                 </p>
 
-                <label htmlFor="forgot-id" style={{ display: 'block', fontSize: '12px', color: '#e2e8f0', marginBottom: '6px' }}>
+                <label
+                  htmlFor="forgot-id"
+                  style={{
+                    display: 'block',
+                    fontSize: '12px',
+                    color: '#e2e8f0',
+                    marginBottom: '6px',
+                  }}
+                >
                   Email or Phone
                 </label>
                 <input
@@ -4580,7 +5744,14 @@ export default function App() {
                 </button>
 
                 {forgotStatus && (
-                  <p style={{ marginTop: '10px', marginBottom: 0, fontSize: '12px', color: '#fdba74' }}>
+                  <p
+                    style={{
+                      marginTop: '10px',
+                      marginBottom: 0,
+                      fontSize: '12px',
+                      color: '#fdba74',
+                    }}
+                  >
                     {forgotStatus}
                   </p>
                 )}
@@ -4602,17 +5773,35 @@ export default function App() {
                   boxShadow: '0 18px 36px rgba(0, 0, 0, 0.45)',
                 }}
               >
-                <div style={{ fontSize: '10px', fontWeight: 700, color: '#fb923c', textTransform: 'uppercase' }}>
-                  20 / Password Reset
-                </div>
-                <h2 style={{ margin: '4px 0 4px 0', fontSize: '20px', fontWeight: 700 }}>
+                <h2
+                  style={{
+                    margin: '4px 0 4px 0',
+                    fontSize: '20px',
+                    fontWeight: 700,
+                  }}
+                >
                   Set new password
                 </h2>
-                <p style={{ margin: '0 0 16px 0', fontSize: '12px', color: '#cbd5e1', overflowWrap: 'anywhere' }}>
+                <p
+                  style={{
+                    margin: '0 0 16px 0',
+                    fontSize: '12px',
+                    color: '#cbd5e1',
+                    overflowWrap: 'anywhere',
+                  }}
+                >
                   Resetting for {forgotIdentifier || 'your account'}
                 </p>
 
-                <label htmlFor="reset-new-pass" style={{ display: 'block', fontSize: '12px', color: '#e2e8f0', marginBottom: '6px' }}>
+                <label
+                  htmlFor="reset-new-pass"
+                  style={{
+                    display: 'block',
+                    fontSize: '12px',
+                    color: '#e2e8f0',
+                    marginBottom: '6px',
+                  }}
+                >
                   New Password
                 </label>
                 <input
@@ -4634,7 +5823,15 @@ export default function App() {
                   }}
                 />
 
-                <label htmlFor="reset-confirm-pass" style={{ display: 'block', fontSize: '12px', color: '#e2e8f0', marginBottom: '6px' }}>
+                <label
+                  htmlFor="reset-confirm-pass"
+                  style={{
+                    display: 'block',
+                    fontSize: '12px',
+                    color: '#e2e8f0',
+                    marginBottom: '6px',
+                  }}
+                >
                   Confirm New Password
                 </label>
                 <input
@@ -4674,7 +5871,14 @@ export default function App() {
                 </button>
 
                 {resetStatus && (
-                  <p style={{ marginTop: '10px', marginBottom: 0, fontSize: '12px', color: '#fdba74' }}>
+                  <p
+                    style={{
+                      marginTop: '10px',
+                      marginBottom: 0,
+                      fontSize: '12px',
+                      color: '#fdba74',
+                    }}
+                  >
                     {resetStatus}
                   </p>
                 )}
@@ -4695,15 +5899,29 @@ export default function App() {
                   boxShadow: '0 18px 36px rgba(0, 0, 0, 0.45)',
                 }}
               >
-                <div style={{ fontSize: '10px', fontWeight: 700, color: '#fb923c', textTransform: 'uppercase' }}>
-                  21 / Email Verification
-                </div>
-                <h2 style={{ margin: '4px 0 6px 0', fontSize: '20px', fontWeight: 700 }}>
+                <h2
+                  style={{
+                    margin: '4px 0 6px 0',
+                    fontSize: '20px',
+                    fontWeight: 700,
+                  }}
+                >
                   Verify your email address.
                 </h2>
-                <p style={{ margin: '0 0 14px 0', fontSize: '12px', color: '#cbd5e1', lineHeight: 1.5, overflowWrap: 'anywhere' }}>
+                <p
+                  style={{
+                    margin: '0 0 14px 0',
+                    fontSize: '12px',
+                    color: '#cbd5e1',
+                    lineHeight: 1.5,
+                    overflowWrap: 'anywhere',
+                  }}
+                >
                   A verification link has been sent to{' '}
-                  <strong style={{ color: '#ffffff' }}>{displayVerificationEmail}</strong>. Check your inbox to activate your restaurant workspace.
+                  <strong style={{ color: '#ffffff' }}>
+                    {displayVerificationEmail}
+                  </strong>
+                  . Check your inbox to activate your restaurant workspace.
                 </p>
 
                 <button
@@ -4727,7 +5945,9 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() =>
-                    setVerificationNotice(`Verification email resent to ${displayVerificationEmail}.`)
+                    setVerificationNotice(
+                      `Verification email resent to ${displayVerificationEmail}.`
+                    )
                   }
                   style={{
                     marginTop: '10px',
@@ -4746,7 +5966,14 @@ export default function App() {
                 </button>
 
                 {verificationNotice && (
-                  <p style={{ marginTop: '10px', marginBottom: 0, fontSize: '12px', color: '#86efac' }}>
+                  <p
+                    style={{
+                      marginTop: '10px',
+                      marginBottom: 0,
+                      fontSize: '12px',
+                      color: '#86efac',
+                    }}
+                  >
                     {verificationNotice}
                   </p>
                 )}
@@ -4768,14 +5995,34 @@ export default function App() {
                   boxShadow: '0 18px 36px rgba(0, 0, 0, 0.45)',
                 }}
               >
-                <h2 style={{ margin: '0 0 4px 0', fontSize: '20px', fontWeight: 700 }}>
+                <h2
+                  style={{
+                    margin: '0 0 4px 0',
+                    fontSize: '20px',
+                    fontWeight: 700,
+                  }}
+                >
                   Restaurant Registration
                 </h2>
-                <p style={{ margin: '0 0 14px 0', fontSize: '12px', color: '#cbd5e1' }}>
+                <p
+                  style={{
+                    margin: '0 0 14px 0',
+                    fontSize: '12px',
+                    color: '#cbd5e1',
+                  }}
+                >
                   Onboard your kadai on KADAI FLOW
                 </p>
 
-                <label htmlFor="reg-name" style={{ display: 'block', fontSize: '12px', color: '#e2e8f0', marginBottom: '4px' }}>
+                <label
+                  htmlFor="reg-name"
+                  style={{
+                    display: 'block',
+                    fontSize: '12px',
+                    color: '#e2e8f0',
+                    marginBottom: '4px',
+                  }}
+                >
                   Restaurant / Kadai Name
                 </label>
                 <input
@@ -4797,7 +6044,15 @@ export default function App() {
                   }}
                 />
 
-                <label htmlFor="reg-owner" style={{ display: 'block', fontSize: '12px', color: '#e2e8f0', marginBottom: '4px' }}>
+                <label
+                  htmlFor="reg-owner"
+                  style={{
+                    display: 'block',
+                    fontSize: '12px',
+                    color: '#e2e8f0',
+                    marginBottom: '4px',
+                  }}
+                >
                   Owner Name
                 </label>
                 <input
@@ -4819,9 +6074,24 @@ export default function App() {
                   }}
                 />
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '10px', marginBottom: '10px' }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+                    gap: '10px',
+                    marginBottom: '10px',
+                  }}
+                >
                   <div style={{ minWidth: 0 }}>
-                    <label htmlFor="reg-phone" style={{ display: 'block', fontSize: '12px', color: '#e2e8f0', marginBottom: '4px' }}>
+                    <label
+                      htmlFor="reg-phone"
+                      style={{
+                        display: 'block',
+                        fontSize: '12px',
+                        color: '#e2e8f0',
+                        marginBottom: '4px',
+                      }}
+                    >
                       Phone Number
                     </label>
                     <input
@@ -4844,7 +6114,15 @@ export default function App() {
                   </div>
 
                   <div style={{ minWidth: 0 }}>
-                    <label htmlFor="reg-city" style={{ display: 'block', fontSize: '12px', color: '#e2e8f0', marginBottom: '4px' }}>
+                    <label
+                      htmlFor="reg-city"
+                      style={{
+                        display: 'block',
+                        fontSize: '12px',
+                        color: '#e2e8f0',
+                        marginBottom: '4px',
+                      }}
+                    >
                       City
                     </label>
                     <input
@@ -4867,7 +6145,15 @@ export default function App() {
                   </div>
                 </div>
 
-                <label htmlFor="reg-email" style={{ display: 'block', fontSize: '12px', color: '#e2e8f0', marginBottom: '4px' }}>
+                <label
+                  htmlFor="reg-email"
+                  style={{
+                    display: 'block',
+                    fontSize: '12px',
+                    color: '#e2e8f0',
+                    marginBottom: '4px',
+                  }}
+                >
                   Email
                 </label>
                 <input
@@ -4889,7 +6175,15 @@ export default function App() {
                   }}
                 />
 
-                <label htmlFor="reg-cuisine" style={{ display: 'block', fontSize: '12px', color: '#e2e8f0', marginBottom: '4px' }}>
+                <label
+                  htmlFor="reg-cuisine"
+                  style={{
+                    display: 'block',
+                    fontSize: '12px',
+                    color: '#e2e8f0',
+                    marginBottom: '4px',
+                  }}
+                >
                   Primary Cuisine
                 </label>
                 <select
@@ -4909,12 +6203,22 @@ export default function App() {
                   }}
                 >
                   <option value="South Indian">South Indian</option>
-                  <option value="Tiffin & Filter Coffee">Tiffin & Filter Coffee</option>
+                  <option value="Tiffin & Filter Coffee">
+                    Tiffin & Filter Coffee
+                  </option>
                   <option value="Multi-Cuisine">Multi-Cuisine</option>
                   <option value="Bakery & Sweets">Bakery & Sweets</option>
                 </select>
 
-                <label htmlFor="reg-password" style={{ display: 'block', fontSize: '12px', color: '#e2e8f0', marginBottom: '4px' }}>
+                <label
+                  htmlFor="reg-password"
+                  style={{
+                    display: 'block',
+                    fontSize: '12px',
+                    color: '#e2e8f0',
+                    marginBottom: '4px',
+                  }}
+                >
                   Password
                 </label>
                 <input
@@ -4936,7 +6240,15 @@ export default function App() {
                   }}
                 />
 
-                <label htmlFor="reg-confirm-password" style={{ display: 'block', fontSize: '12px', color: '#e2e8f0', marginBottom: '4px' }}>
+                <label
+                  htmlFor="reg-confirm-password"
+                  style={{
+                    display: 'block',
+                    fontSize: '12px',
+                    color: '#e2e8f0',
+                    marginBottom: '4px',
+                  }}
+                >
                   Confirm Password
                 </label>
                 <input
@@ -4976,8 +6288,17 @@ export default function App() {
                 </button>
 
                 {registerStatus && (
-                  <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <p style={{ margin: 0, fontSize: '12px', color: '#fdba74' }}>
+                  <div
+                    style={{
+                      marginTop: '12px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '8px',
+                    }}
+                  >
+                    <p
+                      style={{ margin: 0, fontSize: '12px', color: '#fdba74' }}
+                    >
                       {registerStatus}
                     </p>
                     {isRegistered && (
@@ -5001,7 +6322,7 @@ export default function App() {
                             cursor: 'pointer',
                           }}
                         >
-                          Verify Email (21) →
+                          Verify Email →
                         </button>
                         <button
                           type="button"
@@ -5018,7 +6339,7 @@ export default function App() {
                             cursor: 'pointer',
                           }}
                         >
-                          Continue to Welcome Workspace (22) →
+                          Continue to Welcome Workspace →
                         </button>
                       </>
                     )}
@@ -5053,24 +6374,44 @@ export default function App() {
               justifyContent: 'space-between',
               alignItems: isMobileView ? 'center' : 'stretch',
               overflowX: isMobileView ? 'auto' : 'visible',
-              padding: isMobileView ? '10px 12px' : isTabletView ? '14px 10px' : '18px 14px',
+              padding: isMobileView
+                ? '10px 12px'
+                : isTabletView
+                ? '14px 10px'
+                : '18px 14px',
               gap: isMobileView ? '10px' : 0,
               boxSizing: 'border-box',
             }}
           >
-            <div style={{ display: 'flex', flexDirection: isMobileView ? 'row' : 'column', alignItems: isMobileView ? 'center' : 'stretch', gap: isMobileView ? '10px' : 0 }}>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: isMobileView ? 'row' : 'column',
+                alignItems: isMobileView ? 'center' : 'stretch',
+                gap: isMobileView ? '10px' : 0,
+              }}
+            >
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '10px',
                   padding: isMobileView ? '0 4px 0 0' : '4px 8px 16px',
-                  borderBottom: isMobileView ? 'none' : '1px solid rgba(148, 163, 184, 0.16)',
+                  borderBottom: isMobileView
+                    ? 'none'
+                    : '1px solid rgba(148, 163, 184, 0.16)',
                 }}
               >
                 <KadaiFlowLogo size={32} />
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: '13px', fontWeight: 700, letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
+                  <div
+                    style={{
+                      fontSize: '13px',
+                      fontWeight: 700,
+                      letterSpacing: '0.04em',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
                     KADAI FLOW
                   </div>
                   {!isMobileView && displayRestaurantName && (
@@ -5089,7 +6430,14 @@ export default function App() {
                 </div>
               </div>
 
-              <nav style={{ display: 'flex', flexDirection: isMobileView ? 'row' : 'column', gap: '4px', marginTop: isMobileView ? 0 : '14px' }}>
+              <nav
+                style={{
+                  display: 'flex',
+                  flexDirection: isMobileView ? 'row' : 'column',
+                  gap: '4px',
+                  marginTop: isMobileView ? 0 : '14px',
+                }}
+              >
                 {(
                   [
                     'Dashboard',
@@ -5149,12 +6497,24 @@ export default function App() {
             )}
           </aside>
 
-          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}>
+          <div
+            style={{
+              flex: 1,
+              minWidth: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              boxSizing: 'border-box',
+            }}
+          >
             <header
               style={{
                 backgroundColor: '#ffffff',
                 borderBottom: '1px solid #e2e8f0',
-                padding: isMobileView ? '10px 14px' : isTabletView ? '12px 16px' : '12px 22px',
+                padding: isMobileView
+                  ? '10px 14px'
+                  : isTabletView
+                  ? '12px 16px'
+                  : '12px 22px',
                 display: 'flex',
                 flexWrap: 'wrap',
                 justifyContent: 'space-between',
@@ -5164,7 +6524,13 @@ export default function App() {
               }}
             >
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
+                <div
+                  style={{
+                    fontSize: '14px',
+                    fontWeight: 700,
+                    color: '#0f172a',
+                  }}
+                >
                   {superAdminMode
                     ? 'PRCBO Tech · Super Admin'
                     : displayRestaurantName || 'Annapoorna Kitchen'}
@@ -5174,7 +6540,15 @@ export default function App() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', flexShrink: 0 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  flexWrap: 'wrap',
+                  flexShrink: 0,
+                }}
+              >
                 <button
                   type="button"
                   onClick={() => {
@@ -5193,7 +6567,7 @@ export default function App() {
                     cursor: 'pointer',
                   }}
                 >
-                  Export (32)
+                  Export
                 </button>
 
                 <button
@@ -5202,7 +6576,9 @@ export default function App() {
                   style={{
                     backgroundColor: isOpenForService ? '#ecfdf5' : '#fef2f2',
                     color: isOpenForService ? '#047857' : '#b91c1c',
-                    border: `1px solid ${isOpenForService ? '#a7f3d0' : '#fecaca'}`,
+                    border: `1px solid ${
+                      isOpenForService ? '#a7f3d0' : '#fecaca'
+                    }`,
                     borderRadius: '999px',
                     padding: '5px 12px',
                     fontSize: '11px',
@@ -5213,8 +6589,8 @@ export default function App() {
                   {offlineModeEnabled
                     ? '● Offline Local'
                     : isOpenForService
-                      ? '● Online'
-                      : '● Closed'}
+                    ? '● Online'
+                    : '● Closed'}
                 </button>
 
                 <button
@@ -5238,7 +6614,11 @@ export default function App() {
 
             <main
               style={{
-                padding: isMobileView ? '14px' : isTabletView ? '16px' : '20px 22px',
+                padding: isMobileView
+                  ? '14px'
+                  : isTabletView
+                  ? '16px'
+                  : '20px 22px',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '16px',
@@ -5262,7 +6642,9 @@ export default function App() {
                     gap: '10px',
                   }}
                 >
-                  <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{productBanner}</span>
+                  <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                    {productBanner}
+                  </span>
                   <button
                     type="button"
                     onClick={() => setProductBanner('')}
@@ -5300,7 +6682,9 @@ export default function App() {
                   isTabletView={isTabletView}
                   onAddCategory={handleAddCategory}
                   onSaveEditedCategory={handleSaveEditedCategory}
-                  onConfirmMoveAndDeleteCategory={handleConfirmMoveAndDeleteCategory}
+                  onConfirmMoveAndDeleteCategory={
+                    handleConfirmMoveAndDeleteCategory
+                  }
                   onResetDemo={handleResetDemoCategories}
                 />
               ) : activeNav === 'Order History' ? (
@@ -5318,7 +6702,9 @@ export default function App() {
                   transactions={transactions}
                   kadaiPrefix={kadaiPrefix}
                   offlineModeEnabled={offlineModeEnabled}
-                  onToggleOfflineMode={() => setOfflineModeEnabled((prev) => !prev)}
+                  onToggleOfflineMode={() =>
+                    setOfflineModeEnabled((prev) => !prev)
+                  }
                   onSyncOfflineQueue={() => {}}
                 />
               ) : activeNav === 'Subscription' ? (
@@ -5328,9 +6714,27 @@ export default function App() {
                   onOpenSuperAdmin={() => setSuperAdminMode(true)}
                 />
               ) : activeNav === 'Menu' ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', minWidth: 0 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '14px',
+                    width: '100%',
+                    minWidth: 0,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: '8px',
+                    }}
+                  >
+                    <div
+                      style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}
+                    >
                       <button
                         type="button"
                         onClick={() => setMenuTableMode(false)}
@@ -5339,14 +6743,16 @@ export default function App() {
                           borderRadius: '6px',
                           border: '1px solid',
                           borderColor: !menuTableMode ? '#ea580c' : '#cbd5e1',
-                          backgroundColor: !menuTableMode ? '#ea580c' : '#ffffff',
+                          backgroundColor: !menuTableMode
+                            ? '#ea580c'
+                            : '#ffffff',
                           color: !menuTableMode ? '#ffffff' : '#334155',
                           fontSize: '11px',
                           fontWeight: 600,
                           cursor: 'pointer',
                         }}
                       >
-                        Form view (05)
+                        Form view
                       </button>
                       <button
                         type="button"
@@ -5356,14 +6762,16 @@ export default function App() {
                           borderRadius: '6px',
                           border: '1px solid',
                           borderColor: menuTableMode ? '#ea580c' : '#cbd5e1',
-                          backgroundColor: menuTableMode ? '#ea580c' : '#ffffff',
+                          backgroundColor: menuTableMode
+                            ? '#ea580c'
+                            : '#ffffff',
                           color: menuTableMode ? '#ffffff' : '#334155',
                           fontSize: '11px',
                           fontWeight: 600,
                           cursor: 'pointer',
                         }}
                       >
-                        Product table view (25)
+                        Product table view
                       </button>
                     </div>
                   </div>
@@ -5379,12 +6787,24 @@ export default function App() {
                         boxSizing: 'border-box',
                       }}
                     >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          gap: '10px',
+                          flexWrap: 'wrap',
+                          marginBottom: '12px',
+                        }}
+                      >
                         <div>
-                          <div style={{ fontSize: '10px', fontWeight: 700, color: '#ea580c', textTransform: 'uppercase' }}>
-                            25 / Product Management • Table View
-                          </div>
-                          <div style={{ fontSize: '15px', fontWeight: 700, color: '#0f172a' }}>
+                          <div
+                            style={{
+                              fontSize: '15px',
+                              fontWeight: 700,
+                              color: '#0f172a',
+                            }}
+                          >
                             Products directory
                           </div>
                         </div>
@@ -5402,36 +6822,131 @@ export default function App() {
                             cursor: 'pointer',
                           }}
                         >
-                          {products.length > 0 ? '+ Add another product' : '+ Add product'}
+                          {products.length > 0
+                            ? '+ Add another product'
+                            : '+ Add product'}
                         </button>
                       </div>
 
                       {products.length === 0 ? (
-                        <div style={{ fontSize: '12px', color: '#64748b', padding: '16px 0' }}>
-                          No products added yet. Click &ldquo;+ Add product&rdquo; to create one.
+                        <div
+                          style={{
+                            fontSize: '12px',
+                            color: '#64748b',
+                            padding: '16px 0',
+                          }}
+                        >
+                          No products added yet. Click &ldquo;+ Add
+                          product&rdquo; to create one.
                         </div>
                       ) : (
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left', minWidth: '500px' }}>
+                        <table
+                          style={{
+                            width: '100%',
+                            borderCollapse: 'collapse',
+                            fontSize: '12px',
+                            textAlign: 'left',
+                            minWidth: '500px',
+                          }}
+                        >
                           <thead>
-                            <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b' }}>
-                              <th style={{ padding: '8px 6px', fontWeight: 600 }}>Product</th>
-                              <th style={{ padding: '8px 6px', fontWeight: 600 }}>Category</th>
-                              <th style={{ padding: '8px 6px', fontWeight: 600 }}>Price</th>
-                              <th style={{ padding: '8px 6px', fontWeight: 600 }}>Billing</th>
-                              <th style={{ padding: '8px 6px', fontWeight: 600, textAlign: 'right' }}>Actions</th>
+                            <tr
+                              style={{
+                                borderBottom: '1px solid #e2e8f0',
+                                color: '#64748b',
+                              }}
+                            >
+                              <th
+                                style={{ padding: '8px 6px', fontWeight: 600 }}
+                              >
+                                Product
+                              </th>
+                              <th
+                                style={{ padding: '8px 6px', fontWeight: 600 }}
+                              >
+                                Category
+                              </th>
+                              <th
+                                style={{ padding: '8px 6px', fontWeight: 600 }}
+                              >
+                                Price
+                              </th>
+                              <th
+                                style={{ padding: '8px 6px', fontWeight: 600 }}
+                              >
+                                Billing
+                              </th>
+                              <th
+                                style={{
+                                  padding: '8px 6px',
+                                  fontWeight: 600,
+                                  textAlign: 'right',
+                                }}
+                              >
+                                Actions
+                              </th>
                             </tr>
                           </thead>
                           <tbody>
                             {products.map((p) => (
-                              <tr key={p.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                                <td style={{ padding: '10px 6px', fontWeight: 700, color: '#0f172a' }}>{p.name}</td>
-                                <td style={{ padding: '10px 6px', color: '#475569' }}>{p.category}</td>
-                                <td style={{ padding: '10px 6px', fontWeight: 700, color: '#0f172a', whiteSpace: 'nowrap' }}>₹{p.price.toFixed(2)}</td>
-                                <td style={{ padding: '10px 6px', color: p.availableForBilling ? '#047857' : '#64748b', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                                  {p.availableForBilling ? 'Available' : 'Hidden'}
+                              <tr
+                                key={p.id}
+                                style={{ borderBottom: '1px solid #f1f5f9' }}
+                              >
+                                <td
+                                  style={{
+                                    padding: '10px 6px',
+                                    fontWeight: 700,
+                                    color: '#0f172a',
+                                  }}
+                                >
+                                  {p.name}
                                 </td>
-                                <td style={{ padding: '10px 6px', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                                  <div style={{ display: 'inline-flex', gap: '10px' }}>
+                                <td
+                                  style={{
+                                    padding: '10px 6px',
+                                    color: '#475569',
+                                  }}
+                                >
+                                  {p.category}
+                                </td>
+                                <td
+                                  style={{
+                                    padding: '10px 6px',
+                                    fontWeight: 700,
+                                    color: '#0f172a',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  ₹{p.price.toFixed(2)}
+                                </td>
+                                <td
+                                  style={{
+                                    padding: '10px 6px',
+                                    color: p.availableForBilling
+                                      ? '#047857'
+                                      : '#64748b',
+                                    fontWeight: 600,
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  {p.availableForBilling
+                                    ? 'Available'
+                                    : 'Hidden'}
+                                </td>
+                                <td
+                                  style={{
+                                    padding: '10px 6px',
+                                    textAlign: 'right',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  <div
+                                    style={{
+                                      display: 'inline-flex',
+                                      gap: '10px',
+                                    }}
+                                  >
                                     <button
                                       type="button"
                                       onClick={() => {
@@ -5439,7 +6954,15 @@ export default function App() {
                                         setProductFormMode('edit');
                                         setEditingProduct(p);
                                       }}
-                                      style={{ background: 'transparent', border: 'none', color: '#2563eb', fontSize: '11px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+                                      style={{
+                                        background: 'transparent',
+                                        border: 'none',
+                                        color: '#2563eb',
+                                        fontSize: '11px',
+                                        fontWeight: 600,
+                                        cursor: 'pointer',
+                                        padding: 0,
+                                      }}
                                     >
                                       Edit
                                     </button>
@@ -5450,7 +6973,15 @@ export default function App() {
                                         setBillingSubView('pos');
                                         setActiveNav('POS Billing');
                                       }}
-                                      style={{ background: 'transparent', border: 'none', color: '#ea580c', fontSize: '11px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+                                      style={{
+                                        background: 'transparent',
+                                        border: 'none',
+                                        color: '#ea580c',
+                                        fontSize: '11px',
+                                        fontWeight: 600,
+                                        cursor: 'pointer',
+                                        padding: 0,
+                                      }}
                                     >
                                       + Bill
                                     </button>
@@ -5510,14 +7041,16 @@ export default function App() {
                     onConfirmPayment={handleConfirmPaymentSelection}
                     onBackToPos={() => setBillingSubView('pos')}
                   />
-                ) : billingSubView === 'payment-success' && latestCompletedOrder ? (
+                ) : billingSubView === 'payment-success' &&
+                  latestCompletedOrder ? (
                   <PaymentSuccessView
                     transaction={latestCompletedOrder}
                     kadaiPrefix={kadaiPrefix}
                     onViewInvoice={handleOpenInvoice}
                     onStartNewOrder={() => setBillingSubView('pos')}
                   />
-                ) : billingSubView === 'invoice-detail' && activeInvoiceOrder ? (
+                ) : billingSubView === 'invoice-detail' &&
+                  activeInvoiceOrder ? (
                   <OrderDetailsInvoiceView
                     transaction={activeInvoiceOrder}
                     kadaiPrefix={kadaiPrefix}
@@ -5537,7 +7070,15 @@ export default function App() {
                       boxSizing: 'border-box',
                     }}
                   >
-                    <div style={{ fontSize: '30px', fontWeight: 700, color: '#cbd5e1' }}>0</div>
+                    <div
+                      style={{
+                        fontSize: '30px',
+                        fontWeight: 700,
+                        color: '#cbd5e1',
+                      }}
+                    >
+                      0
+                    </div>
                     <div
                       style={{
                         fontSize: '10px',
@@ -5549,11 +7090,26 @@ export default function App() {
                     >
                       MENU ITEMS
                     </div>
-                    <h3 style={{ margin: '10px 0 6px', fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>
+                    <h3
+                      style={{
+                        margin: '10px 0 6px',
+                        fontSize: '16px',
+                        fontWeight: 700,
+                        color: '#0f172a',
+                      }}
+                    >
                       No menu items available yet
                     </h3>
-                    <p style={{ margin: '0 auto 18px', maxWidth: '360px', fontSize: '12px', color: '#64748b' }}>
-                      Add your restaurant&apos;s first menu item to start billing. Only items and categories you create appear here.
+                    <p
+                      style={{
+                        margin: '0 auto 18px',
+                        maxWidth: '360px',
+                        fontSize: '12px',
+                        color: '#64748b',
+                      }}
+                    >
+                      Add your restaurant&apos;s first menu item to start
+                      billing. Only items and categories you create appear here.
                     </p>
                     <button
                       type="button"
@@ -5606,7 +7162,13 @@ export default function App() {
                         }}
                       >
                         <div>
-                          <div style={{ fontSize: '15px', fontWeight: 700, color: '#0f172a' }}>
+                          <div
+                            style={{
+                              fontSize: '15px',
+                              fontWeight: 700,
+                              color: '#0f172a',
+                            }}
+                          >
                             POS billing
                           </div>
                           <div style={{ fontSize: '11px', color: '#64748b' }}>
@@ -5634,7 +7196,8 @@ export default function App() {
                       <div
                         style={{
                           display: 'grid',
-                          gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))',
+                          gridTemplateColumns:
+                            'repeat(auto-fill, minmax(175px, 1fr))',
                           gap: '10px',
                           minWidth: 0,
                         }}
@@ -5656,24 +7219,65 @@ export default function App() {
                             }}
                           >
                             <div style={{ minWidth: 0 }}>
-                              <div style={{ fontSize: '10px', fontWeight: 600, color: '#64748b' }}>
+                              <div
+                                style={{
+                                  fontSize: '10px',
+                                  fontWeight: 600,
+                                  color: '#64748b',
+                                }}
+                              >
                                 {prod.category}
                               </div>
-                              <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a', marginTop: '2px', overflowWrap: 'anywhere' }}>
+                              <div
+                                style={{
+                                  fontSize: '13px',
+                                  fontWeight: 700,
+                                  color: '#0f172a',
+                                  marginTop: '2px',
+                                  overflowWrap: 'anywhere',
+                                }}
+                              >
                                 {prod.name}
                               </div>
                               {prod.description && (
-                                <div style={{ fontSize: '11px', color: '#64748b', marginTop: '3px', overflowWrap: 'anywhere' }}>
+                                <div
+                                  style={{
+                                    fontSize: '11px',
+                                    color: '#64748b',
+                                    marginTop: '3px',
+                                    overflowWrap: 'anywhere',
+                                  }}
+                                >
                                   {prod.description}
                                 </div>
                               )}
                             </div>
 
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
-                              <span style={{ fontSize: '13px', fontWeight: 700, color: '#ea580c', whiteSpace: 'nowrap' }}>
+                            <div
+                              style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                gap: '6px',
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontSize: '13px',
+                                  fontWeight: 700,
+                                  color: '#ea580c',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
                                 ₹{prod.price.toFixed(2)}
                               </span>
-                              <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  gap: '6px',
+                                  flexShrink: 0,
+                                }}
+                              >
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -5731,7 +7335,13 @@ export default function App() {
                       }}
                     >
                       <div>
-                        <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
+                        <div
+                          style={{
+                            fontSize: '14px',
+                            fontWeight: 700,
+                            color: '#0f172a',
+                          }}
+                        >
                           Current order
                         </div>
                         <div style={{ fontSize: '11px', color: '#64748b' }}>
@@ -5740,11 +7350,23 @@ export default function App() {
                       </div>
 
                       {cart.length === 0 ? (
-                        <div style={{ fontSize: '12px', color: '#94a3b8', padding: '16px 0' }}>
+                        <div
+                          style={{
+                            fontSize: '12px',
+                            color: '#94a3b8',
+                            padding: '16px 0',
+                          }}
+                        >
                           Your cart is empty. Select items to bill.
                         </div>
                       ) : (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '8px',
+                          }}
+                        >
                           {cart.map((c) => (
                             <div
                               key={c.product.id}
@@ -5758,19 +7380,43 @@ export default function App() {
                                 borderBottom: '1px solid #f1f5f9',
                               }}
                             >
-                              <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                              <span
+                                style={{
+                                  minWidth: 0,
+                                  overflowWrap: 'anywhere',
+                                }}
+                              >
                                 {c.qty}x {c.product.name}
                               </span>
-                              <strong style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>₹{(c.qty * c.product.price).toFixed(2)}</strong>
+                              <strong
+                                style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
+                              >
+                                ₹{(c.qty * c.product.price).toFixed(2)}
+                              </strong>
                             </div>
                           ))}
                         </div>
                       )}
 
-                      <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '10px', fontSize: '12px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', color: '#64748b' }}>
+                      <div
+                        style={{
+                          borderTop: '1px solid #e2e8f0',
+                          paddingTop: '10px',
+                          fontSize: '12px',
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            gap: '10px',
+                            color: '#64748b',
+                          }}
+                        >
                           <span>Subtotal</span>
-                          <span style={{ whiteSpace: 'nowrap' }}>₹{cartSubtotal.toFixed(2)}</span>
+                          <span style={{ whiteSpace: 'nowrap' }}>
+                            ₹{cartSubtotal.toFixed(2)}
+                          </span>
                         </div>
                         <div
                           style={{
@@ -5784,11 +7430,19 @@ export default function App() {
                           }}
                         >
                           <span>Grand total</span>
-                          <span style={{ whiteSpace: 'nowrap' }}>₹{cartTotal.toFixed(2)}</span>
+                          <span style={{ whiteSpace: 'nowrap' }}>
+                            ₹{cartTotal.toFixed(2)}
+                          </span>
                         </div>
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '8px' }}>
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+                          gap: '8px',
+                        }}
+                      >
                         <button
                           type="button"
                           onClick={handleSaveBillFromCart}
@@ -5801,7 +7455,8 @@ export default function App() {
                             padding: '8px 10px',
                             fontSize: '12px',
                             fontWeight: 600,
-                            cursor: cart.length === 0 ? 'not-allowed' : 'pointer',
+                            cursor:
+                              cart.length === 0 ? 'not-allowed' : 'pointer',
                             whiteSpace: 'nowrap',
                           }}
                         >
@@ -5820,7 +7475,8 @@ export default function App() {
                             padding: '8px 10px',
                             fontSize: '12px',
                             fontWeight: 600,
-                            cursor: cart.length === 0 ? 'not-allowed' : 'pointer',
+                            cursor:
+                              cart.length === 0 ? 'not-allowed' : 'pointer',
                             whiteSpace: 'nowrap',
                           }}
                         >
@@ -5833,7 +7489,8 @@ export default function App() {
                         onClick={handleProceedToPaymentSelection}
                         disabled={cart.length === 0}
                         style={{
-                          backgroundColor: cart.length === 0 ? '#fdba74' : '#ea580c',
+                          backgroundColor:
+                            cart.length === 0 ? '#fdba74' : '#ea580c',
                           color: '#ffffff',
                           border: 'none',
                           borderRadius: '8px',
@@ -5861,18 +7518,39 @@ export default function App() {
                     }}
                   >
                     <div style={{ minWidth: 0 }}>
-                      <h2 style={{ margin: 0, fontSize: isMobileView ? '17px' : '20px', fontWeight: 700, color: '#0f172a' }}>
+                      <h2
+                        style={{
+                          margin: 0,
+                          fontSize: isMobileView ? '17px' : '20px',
+                          fontWeight: 700,
+                          color: '#0f172a',
+                        }}
+                      >
                         {displayOwnerName
                           ? `A good day starts here, ${displayOwnerName}.`
                           : 'A good day starts here.'}
                       </h2>
-                      <p style={{ margin: '3px 0 0 0', fontSize: '12px', color: '#64748b' }}>
-                        {[displayRestaurantName, displayCity, displayCuisine].filter(Boolean).join(' • ') ||
-                          'Real-time restaurant summary'}
+                      <p
+                        style={{
+                          margin: '3px 0 0 0',
+                          fontSize: '12px',
+                          color: '#64748b',
+                        }}
+                      >
+                        {[displayRestaurantName, displayCity, displayCuisine]
+                          .filter(Boolean)
+                          .join(' • ') || 'Real-time restaurant summary'}
                       </p>
                     </div>
-                    <span style={{ fontSize: '12px', color: '#475569', fontWeight: 500, flexShrink: 0 }}>
-                      {isMobileView ? '24 / Mobile • Live' : 'Today • Live View'}
+                    <span
+                      style={{
+                        fontSize: '12px',
+                        color: '#475569',
+                        fontWeight: 500,
+                        flexShrink: 0,
+                      }}
+                    >
+                      {isMobileView ? 'Mobile • Live' : 'Today • Live View'}
                     </span>
                   </div>
 
@@ -5886,30 +7564,105 @@ export default function App() {
                       minWidth: 0,
                     }}
                   >
-                    <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px', minWidth: 0, boxSizing: 'border-box' }}>
-                      <div style={{ fontSize: '11px', color: '#64748b' }}>Today&apos;s Revenue</div>
-                      <div style={{ fontSize: '20px', fontWeight: 700, color: '#0f172a', marginTop: '4px', whiteSpace: 'nowrap' }}>
+                    <div
+                      style={{
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '10px',
+                        padding: '14px',
+                        minWidth: 0,
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      <div style={{ fontSize: '11px', color: '#64748b' }}>
+                        Today&apos;s Revenue
+                      </div>
+                      <div
+                        style={{
+                          fontSize: '20px',
+                          fontWeight: 700,
+                          color: '#0f172a',
+                          marginTop: '4px',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
                         ₹{todayRevenue.toLocaleString('en-IN')}
                       </div>
                     </div>
 
-                    <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px', minWidth: 0, boxSizing: 'border-box' }}>
-                      <div style={{ fontSize: '11px', color: '#64748b' }}>Monthly Revenue</div>
-                      <div style={{ fontSize: '20px', fontWeight: 700, color: '#0f172a', marginTop: '4px', whiteSpace: 'nowrap' }}>
+                    <div
+                      style={{
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '10px',
+                        padding: '14px',
+                        minWidth: 0,
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      <div style={{ fontSize: '11px', color: '#64748b' }}>
+                        Monthly Revenue
+                      </div>
+                      <div
+                        style={{
+                          fontSize: '20px',
+                          fontWeight: 700,
+                          color: '#0f172a',
+                          marginTop: '4px',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
                         ₹{todayRevenue.toLocaleString('en-IN')}
                       </div>
                     </div>
 
-                    <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px', minWidth: 0, boxSizing: 'border-box' }}>
-                      <div style={{ fontSize: '11px', color: '#64748b' }}>Orders Today</div>
-                      <div style={{ fontSize: '20px', fontWeight: 700, color: '#0f172a', marginTop: '4px' }}>
+                    <div
+                      style={{
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '10px',
+                        padding: '14px',
+                        minWidth: 0,
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      <div style={{ fontSize: '11px', color: '#64748b' }}>
+                        Orders Today
+                      </div>
+                      <div
+                        style={{
+                          fontSize: '20px',
+                          fontWeight: 700,
+                          color: '#0f172a',
+                          marginTop: '4px',
+                        }}
+                      >
                         {todayOrdersCount}
                       </div>
                     </div>
 
-                    <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px', minWidth: 0, boxSizing: 'border-box' }}>
-                      <div style={{ fontSize: '11px', color: '#64748b' }}>Avg Order Value</div>
-                      <div style={{ fontSize: '20px', fontWeight: 700, color: '#ea580c', marginTop: '4px', whiteSpace: 'nowrap' }}>
+                    <div
+                      style={{
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '10px',
+                        padding: '14px',
+                        minWidth: 0,
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      <div style={{ fontSize: '11px', color: '#64748b' }}>
+                        Avg Order Value
+                      </div>
+                      <div
+                        style={{
+                          fontSize: '20px',
+                          fontWeight: 700,
+                          color: '#ea580c',
+                          marginTop: '4px',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
                         ₹{avgOrderValue}
                       </div>
                     </div>
@@ -5925,17 +7678,48 @@ export default function App() {
                       minWidth: 0,
                     }}
                   >
-                    <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '16px', minWidth: 0, boxSizing: 'border-box', overflow: 'hidden' }}>
-                      <div style={{ fontSize: '12px', color: '#64748b' }}>Sales overview</div>
-                      <div style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', marginTop: '2px', whiteSpace: 'nowrap' }}>
+                    <div
+                      style={{
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '10px',
+                        padding: '16px',
+                        minWidth: 0,
+                        boxSizing: 'border-box',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <div style={{ fontSize: '12px', color: '#64748b' }}>
+                        Sales overview
+                      </div>
+                      <div
+                        style={{
+                          fontSize: '18px',
+                          fontWeight: 700,
+                          color: '#0f172a',
+                          marginTop: '2px',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
                         ₹{todayRevenue.toLocaleString('en-IN')}
                       </div>
 
                       <svg
                         viewBox="0 0 360 110"
-                        style={{ width: '100%', height: '105px', marginTop: '8px' }}
+                        style={{
+                          width: '100%',
+                          height: '105px',
+                          marginTop: '8px',
+                        }}
                       >
-                        <line x1="20" y1="95" x2="350" y2="95" stroke="#e2e8f0" strokeWidth="1" />
+                        <line
+                          x1="20"
+                          y1="95"
+                          x2="350"
+                          y2="95"
+                          stroke="#e2e8f0"
+                          strokeWidth="1"
+                        />
                         <polyline
                           fill="none"
                           stroke="#ea580c"
@@ -5944,12 +7728,25 @@ export default function App() {
                         />
                         {SALES_POINTS.map((p, idx) => {
                           const x = 24 + idx * 54;
-                          const ratio = (p.value - minSales) / Math.max(maxSales - minSales, 1);
+                          const ratio =
+                            (p.value - minSales) /
+                            Math.max(maxSales - minSales, 1);
                           const y = 92 - ratio * 66;
                           return (
                             <g key={p.label}>
-                              <circle cx={x} cy={Math.round(y)} r="3.5" fill="#ea580c" />
-                              <text x={x} y="108" textAnchor="middle" fontSize="9" fill="#64748b">
+                              <circle
+                                cx={x}
+                                cy={Math.round(y)}
+                                r="3.5"
+                                fill="#ea580c"
+                              />
+                              <text
+                                x={x}
+                                y="108"
+                                textAnchor="middle"
+                                fontSize="9"
+                                fill="#64748b"
+                              >
                                 {p.label}
                               </text>
                             </g>
@@ -5958,9 +7755,31 @@ export default function App() {
                       </svg>
                     </div>
 
-                    <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '16px', minWidth: 0, boxSizing: 'border-box' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                        <span style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a' }}>
+                    <div
+                      style={{
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '10px',
+                        padding: '16px',
+                        minWidth: 0,
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          marginBottom: '10px',
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontSize: '13px',
+                            fontWeight: 700,
+                            color: '#0f172a',
+                          }}
+                        >
                           Best-selling products
                         </span>
                         <button
@@ -5976,16 +7795,31 @@ export default function App() {
                             padding: 0,
                           }}
                         >
-                          {products.length > 0 ? '+ Add another product' : '+ Add product'}
+                          {products.length > 0
+                            ? '+ Add another product'
+                            : '+ Add product'}
                         </button>
                       </div>
 
                       {products.length === 0 ? (
-                        <div style={{ fontSize: '12px', color: '#64748b', padding: '12px 0' }}>
-                          No products yet. Click &ldquo;+ Add product&rdquo; to add one.
+                        <div
+                          style={{
+                            fontSize: '12px',
+                            color: '#64748b',
+                            padding: '12px 0',
+                          }}
+                        >
+                          No products yet. Click &ldquo;+ Add product&rdquo; to
+                          add one.
                         </div>
                       ) : (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '8px',
+                          }}
+                        >
                           {products.map((prod) => (
                             <button
                               key={prod.id}
@@ -6011,14 +7845,31 @@ export default function App() {
                               }}
                             >
                               <div style={{ minWidth: 0 }}>
-                                <div style={{ fontSize: '12px', fontWeight: 600, color: '#0f172a', overflowWrap: 'anywhere' }}>
+                                <div
+                                  style={{
+                                    fontSize: '12px',
+                                    fontWeight: 600,
+                                    color: '#0f172a',
+                                    overflowWrap: 'anywhere',
+                                  }}
+                                >
                                   {prod.name}
                                 </div>
-                                <div style={{ fontSize: '11px', color: '#64748b' }}>
+                                <div
+                                  style={{ fontSize: '11px', color: '#64748b' }}
+                                >
                                   {prod.ordersLabel || prod.category}
                                 </div>
                               </div>
-                              <div style={{ fontSize: '12px', fontWeight: 700, color: '#ea580c', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                              <div
+                                style={{
+                                  fontSize: '12px',
+                                  fontWeight: 700,
+                                  color: '#ea580c',
+                                  whiteSpace: 'nowrap',
+                                  flexShrink: 0,
+                                }}
+                              >
                                 ₹{prod.price}
                               </div>
                             </button>
@@ -6028,13 +7879,44 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '16px', minWidth: 0, boxSizing: 'border-box' }}>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-                      <span style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a' }}>
+                  <div
+                    style={{
+                      backgroundColor: '#ffffff',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: '10px',
+                      padding: '16px',
+                      minWidth: 0,
+                      boxSizing: 'border-box',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '10px',
+                        marginBottom: '12px',
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontSize: '13px',
+                          fontWeight: 700,
+                          color: '#0f172a',
+                        }}
+                      >
                         Recent transactions
                       </span>
 
-                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          alignItems: 'center',
+                          gap: '8px',
+                        }}
+                      >
                         <input
                           type="text"
                           value={orderSearch}
@@ -6064,7 +7946,9 @@ export default function App() {
                                 borderRadius: '6px',
                                 border: '1px solid',
                                 borderColor: isSelected ? '#ea580c' : '#cbd5e1',
-                                backgroundColor: isSelected ? '#ea580c' : '#ffffff',
+                                backgroundColor: isSelected
+                                  ? '#ea580c'
+                                  : '#ffffff',
                                 color: isSelected ? '#ffffff' : '#334155',
                                 fontSize: '11px',
                                 fontWeight: 600,
@@ -6078,7 +7962,13 @@ export default function App() {
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '8px',
+                      }}
+                    >
                       {filteredTransactions.map((row) => {
                         const orderCode = `${kadaiPrefix}-${row.orderNum}`;
                         const isPaid = row.payment === 'Paid';
@@ -6099,13 +7989,34 @@ export default function App() {
                             }}
                           >
                             <div style={{ minWidth: 0 }}>
-                              <div style={{ fontSize: '12px', fontWeight: 700, color: '#0f172a' }}>
+                              <div
+                                style={{
+                                  fontSize: '12px',
+                                  fontWeight: 700,
+                                  color: '#0f172a',
+                                }}
+                              >
                                 {orderCode} • {row.table}
                               </div>
-                              <div style={{ fontSize: '11px', color: '#64748b', overflowWrap: 'anywhere' }}>{row.items}</div>
+                              <div
+                                style={{
+                                  fontSize: '11px',
+                                  color: '#64748b',
+                                  overflowWrap: 'anywhere',
+                                }}
+                              >
+                                {row.items}
+                              </div>
                             </div>
 
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '10px',
+                                flexShrink: 0,
+                              }}
+                            >
                               <button
                                 type="button"
                                 onClick={() => handleOpenInvoice(row)}
@@ -6121,16 +8032,29 @@ export default function App() {
                               >
                                 Invoice
                               </button>
-                              <span style={{ fontSize: '12px', fontWeight: 700, color: '#0f172a', whiteSpace: 'nowrap' }}>
+                              <span
+                                style={{
+                                  fontSize: '12px',
+                                  fontWeight: 700,
+                                  color: '#0f172a',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
                                 ₹{row.amount}
                               </span>
                               <button
                                 type="button"
-                                onClick={() => togglePaymentStatus(row.orderNum)}
+                                onClick={() =>
+                                  togglePaymentStatus(row.orderNum)
+                                }
                                 style={{
-                                  backgroundColor: isPaid ? '#ecfdf5' : '#fef2f2',
+                                  backgroundColor: isPaid
+                                    ? '#ecfdf5'
+                                    : '#fef2f2',
                                   color: isPaid ? '#047857' : '#b91c1c',
-                                  border: `1px solid ${isPaid ? '#a7f3d0' : '#fecaca'}`,
+                                  border: `1px solid ${
+                                    isPaid ? '#a7f3d0' : '#fecaca'
+                                  }`,
                                   borderRadius: '6px',
                                   padding: '5px 12px',
                                   fontSize: '11px',
@@ -6146,8 +8070,15 @@ export default function App() {
                       })}
 
                       {filteredTransactions.length === 0 && (
-                        <div style={{ fontSize: '12px', color: '#64748b', padding: '8px 4px' }}>
-                          No recorded payments yet. Complete a bill in POS Billing to see it here.
+                        <div
+                          style={{
+                            fontSize: '12px',
+                            color: '#64748b',
+                            padding: '8px 4px',
+                          }}
+                        >
+                          No recorded payments yet. Complete a bill in POS
+                          Billing to see it here.
                         </div>
                       )}
                     </div>
