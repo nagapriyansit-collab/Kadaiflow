@@ -25,7 +25,7 @@ type AppScreen =
 type PaymentStatus = 'Paid' | 'Unpaid';
 type PaymentMethod = 'Cash' | 'UPI' | 'Card';
 type OrderTypeOption = 'Dine-in' | 'Takeaway';
-type PlanCycle = 'Monthly' | 'Quarterly' | 'Annual';
+type PlanCycle = 'Free Trial' | 'Monthly' | 'Quarterly' | 'Annual';
 
 type InvoiceLineItem = {
   name: string;
@@ -94,6 +94,9 @@ type AdminRestaurantRecord = {
   status: 'Active' | 'Trial' | 'Expired';
   paymentState: string;
 };
+
+const LANDING_BG_IMAGE =
+  'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=1600&q=80';
 
 const SALES_POINTS = [
   { label: 'Mon', value: 14200 },
@@ -213,6 +216,26 @@ function KadaiFlowLogo({ size = 30 }: { size?: number }) {
   );
 }
 
+function HamburgerIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <line x1="3" y1="6" x2="21" y2="6" />
+      <line x1="3" y1="12" x2="21" y2="12" />
+      <line x1="3" y1="18" x2="21" y2="18" />
+    </svg>
+  );
+}
+
 type CategoryManagementSectionProps = {
   categories: CategoryItem[];
   products: MenuProduct[];
@@ -233,8 +256,6 @@ function CategoryManagementSection({
   categories,
   products,
   restaurantName,
-  city,
-  kadaiPrefix,
   isTabletView,
   onAddCategory,
   onSaveEditedCategory,
@@ -375,8 +396,7 @@ function CategoryManagementSection({
           <p
             style={{ margin: '3px 0 0 0', fontSize: '12px', color: '#64748b' }}
           >
-            Organize menu categories for{' '}
-            {restaurantName || 'Annapoorna Kitchen'}
+            Organize menu categories for {restaurantName}
           </p>
         </div>
 
@@ -537,7 +557,7 @@ function CategoryManagementSection({
                   borderCollapse: 'collapse',
                   fontSize: '12px',
                   textAlign: 'left',
-                  minWidth: '420px',
+                  minWidth: '300px',
                 }}
               >
                 <thead>
@@ -551,7 +571,7 @@ function CategoryManagementSection({
                       Category Name
                     </th>
                     <th style={{ padding: '8px 6px', fontWeight: 600 }}>
-                      Number of Products
+                      Products
                     </th>
                     <th
                       style={{
@@ -734,15 +754,7 @@ function CategoryManagementSection({
             <div
               style={{ fontWeight: 700, color: '#0f172a', fontSize: '12px' }}
             >
-              {restaurantName || 'Annapoorna Kitchen'}
-            </div>
-            <div>
-              Restaurant account scope • {kadaiPrefix}-CHN-00128 /{' '}
-              {city || 'Chennai'}
-            </div>
-            <div style={{ color: '#94a3b8', marginTop: '2px' }}>
-              UI prototype · Local workspace interactions · No fake pre-seeded
-              orders
+              {restaurantName}
             </div>
           </div>
         </div>
@@ -1080,9 +1092,6 @@ function AddEditProductSection({
   product,
   existingProducts,
   categories,
-  restaurantName,
-  city,
-  kadaiPrefix,
   onSelectExistingProductToEdit,
   onSaveProduct,
   onDeleteProduct,
@@ -1196,7 +1205,7 @@ function AddEditProductSection({
             <h2
               style={{
                 margin: 0,
-                fontSize: '20px',
+                fontSize: '18px',
                 fontWeight: 700,
                 color: '#0f172a',
               }}
@@ -1249,24 +1258,6 @@ function AddEditProductSection({
           <span style={{ color: '#334155', fontWeight: 600 }}>
             {name.trim() ||
               (mode === 'add' ? 'New product' : 'Untitled product')}
-          </span>
-          <span>·</span>
-          <span
-            style={{
-              backgroundColor: '#e2e8f0',
-              color: '#334155',
-              fontSize: '10px',
-              fontWeight: 700,
-              letterSpacing: '0.04em',
-              padding: '2px 6px',
-              borderRadius: '4px',
-            }}
-          >
-            LOCAL DATA
-          </span>
-          <span style={{ fontSize: '11px', color: '#94a3b8' }}>
-            • {restaurantName || 'Annapoorna Kitchen'} ({kadaiPrefix}-CHN-00128
-            / {city || 'Chennai'})
           </span>
         </div>
       </div>
@@ -1343,7 +1334,7 @@ function AddEditProductSection({
           backgroundColor: '#ffffff',
           border: '1px solid #e2e8f0',
           borderRadius: '12px',
-          padding: '20px',
+          padding: '18px',
           display: 'flex',
           flexDirection: 'column',
           gap: '14px',
@@ -1397,7 +1388,7 @@ function AddEditProductSection({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
             gap: '12px',
             minWidth: 0,
           }}
@@ -1762,7 +1753,7 @@ function PaymentSelectionView({
           <h2
             style={{
               margin: '2px 0 0',
-              fontSize: '20px',
+              fontSize: '18px',
               fontWeight: 700,
               color: '#0f172a',
             }}
@@ -1793,7 +1784,7 @@ function PaymentSelectionView({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
           gap: '16px',
           alignItems: 'start',
           width: '100%',
@@ -1805,7 +1796,7 @@ function PaymentSelectionView({
             backgroundColor: '#ffffff',
             border: '1px solid #e2e8f0',
             borderRadius: '12px',
-            padding: '18px',
+            padding: '16px',
             display: 'flex',
             flexDirection: 'column',
             gap: '14px',
@@ -1903,7 +1894,7 @@ function PaymentSelectionView({
                 type="text"
                 value={paymentRef}
                 onChange={(e) => onChangePaymentRef(e.target.value)}
-                placeholder="e.g. annapoorna@okicici or UTR-9821"
+                placeholder="e.g. name@okicici or UTR-9821"
                 style={{
                   width: '100%',
                   boxSizing: 'border-box',
@@ -1960,7 +1951,7 @@ function PaymentSelectionView({
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))',
               gap: '10px',
               paddingTop: '4px',
             }}
@@ -2039,7 +2030,7 @@ function PaymentSelectionView({
             backgroundColor: '#ffffff',
             border: '1px solid #e2e8f0',
             borderRadius: '12px',
-            padding: '18px',
+            padding: '16px',
             display: 'flex',
             flexDirection: 'column',
             gap: '12px',
@@ -2182,7 +2173,7 @@ function PaymentSuccessView({
           backgroundColor: '#ffffff',
           border: '1px solid #e2e8f0',
           borderRadius: '14px',
-          padding: '28px 24px',
+          padding: '24px 20px',
           textAlign: 'center',
           boxShadow: '0 10px 25px rgba(15, 23, 42, 0.06)',
           boxSizing: 'border-box',
@@ -2407,7 +2398,7 @@ function OrderHistoryView({
           <h2
             style={{
               margin: '2px 0 0',
-              fontSize: '20px',
+              fontSize: '18px',
               fontWeight: 700,
               color: '#0f172a',
             }}
@@ -2453,7 +2444,7 @@ function OrderHistoryView({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
           gap: '12px',
           minWidth: 0,
         }}
@@ -2470,7 +2461,7 @@ function OrderHistoryView({
           <div style={{ fontSize: '11px', color: '#64748b' }}>Dine-in</div>
           <div
             style={{
-              fontSize: '20px',
+              fontSize: '18px',
               fontWeight: 700,
               color: '#0f172a',
               marginTop: '4px',
@@ -2492,7 +2483,7 @@ function OrderHistoryView({
           <div style={{ fontSize: '11px', color: '#64748b' }}>Takeaway</div>
           <div
             style={{
-              fontSize: '20px',
+              fontSize: '18px',
               fontWeight: 700,
               color: '#0f172a',
               marginTop: '4px',
@@ -2587,7 +2578,7 @@ function OrderHistoryView({
             fontSize: '12px',
             color: '#0f172a',
             backgroundColor: '#ffffff',
-            minWidth: '180px',
+            minWidth: '160px',
             maxWidth: '100%',
             boxSizing: 'border-box',
           }}
@@ -2646,7 +2637,7 @@ function OrderHistoryView({
               borderCollapse: 'collapse',
               fontSize: '12px',
               textAlign: 'left',
-              minWidth: '520px',
+              minWidth: '460px',
             }}
           >
             <thead>
@@ -2767,7 +2758,6 @@ function OrderDetailsInvoiceView({
   transaction,
   kadaiPrefix,
   restaurantName,
-  city,
   isTabletView,
   onBackToHistory,
 }: OrderDetailsInvoiceViewProps) {
@@ -2800,7 +2790,7 @@ function OrderDetailsInvoiceView({
           <h2
             style={{
               margin: '2px 0 0',
-              fontSize: '20px',
+              fontSize: '18px',
               fontWeight: 700,
               color: '#0f172a',
             }}
@@ -2864,8 +2854,8 @@ function OrderDetailsInvoiceView({
           gridTemplateColumns: isTabletView
             ? 'minmax(0, 1fr)'
             : thermal80mm
-            ? 'minmax(0, 340px) minmax(0, 1fr)'
-            : 'minmax(0, 1.35fr) minmax(300px, 0.9fr)',
+            ? 'minmax(0, 320px) minmax(0, 1fr)'
+            : 'minmax(0, 1.35fr) minmax(280px, 0.9fr)',
           gap: '18px',
           alignItems: 'start',
           width: '100%',
@@ -2875,7 +2865,7 @@ function OrderDetailsInvoiceView({
         <div
           style={{
             width: '100%',
-            maxWidth: thermal80mm ? '320px' : '100%',
+            maxWidth: thermal80mm ? '300px' : '100%',
             minWidth: 0,
             boxSizing: 'border-box',
             overflow: 'hidden',
@@ -2885,7 +2875,7 @@ function OrderDetailsInvoiceView({
             backgroundColor: '#ffffff',
             border: thermal80mm ? '2px dashed #94a3b8' : '1px solid #e2e8f0',
             borderRadius: thermal80mm ? '6px' : '12px',
-            padding: thermal80mm ? '16px 14px' : '22px',
+            padding: thermal80mm ? '14px 12px' : '20px',
             display: 'flex',
             flexDirection: 'column',
             gap: '14px',
@@ -2912,17 +2902,7 @@ function OrderDetailsInvoiceView({
                   overflowWrap: 'anywhere',
                 }}
               >
-                {(restaurantName || 'ANNAPOORNA KITCHEN').toUpperCase()}
-              </div>
-              <div
-                style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}
-              >
-                24, Usman Road, T. Nagar, {city || 'Chennai'} - 600017
-              </div>
-              <div
-                style={{ fontSize: '10px', color: '#94a3b8', marginTop: '2px' }}
-              >
-                GSTIN: 33ABCDE1234F1Z5 · +91 44 2434 5678
+                {restaurantName.toUpperCase()}
               </div>
             </div>
 
@@ -3153,7 +3133,7 @@ function OrderDetailsInvoiceView({
             backgroundColor: '#ffffff',
             border: '1px solid #e2e8f0',
             borderRadius: '12px',
-            padding: '18px',
+            padding: '16px',
             display: 'flex',
             flexDirection: 'column',
             gap: '10px',
@@ -3187,7 +3167,6 @@ function OrderDetailsInvoiceView({
             ['Cashier', transaction.cashier],
             ['Customer', transaction.customer],
             ['Device', transaction.device],
-            ['Stored', 'Local database'],
           ].map(([label, val]) => (
             <div
               key={label}
@@ -3312,7 +3291,7 @@ function ExportLocalDataView({
           <h2
             style={{
               margin: '2px 0 0',
-              fontSize: '20px',
+              fontSize: '18px',
               fontWeight: 700,
               color: '#0f172a',
             }}
@@ -3344,7 +3323,7 @@ function ExportLocalDataView({
           backgroundColor: '#ffffff',
           border: '1px solid #e2e8f0',
           borderRadius: '12px',
-          padding: '18px',
+          padding: '16px',
           display: 'flex',
           flexDirection: 'column',
           gap: '12px',
@@ -3391,17 +3370,11 @@ function ExportLocalDataView({
 type SalesReportsAndOfflineViewProps = {
   transactions: TransactionRow[];
   kadaiPrefix: string;
-  offlineModeEnabled: boolean;
-  onToggleOfflineMode: () => void;
-  onSyncOfflineQueue: () => void;
 };
 
 function SalesReportsAndOfflineView({
   transactions,
   kadaiPrefix,
-  offlineModeEnabled,
-  onToggleOfflineMode,
-  onSyncOfflineQueue,
 }: SalesReportsAndOfflineViewProps) {
   const [rangeFilter, setRangeFilter] = useState<
     'Today' | 'This Week' | 'This Month'
@@ -3465,7 +3438,7 @@ function SalesReportsAndOfflineView({
           <h2
             style={{
               margin: '2px 0 0',
-              fontSize: '20px',
+              fontSize: '18px',
               fontWeight: 700,
               color: '#0f172a',
             }}
@@ -3532,99 +3505,8 @@ function SalesReportsAndOfflineView({
 
       <div
         style={{
-          backgroundColor: offlineModeEnabled ? '#fffbeb' : '#ffffff',
-          border: `1px solid ${offlineModeEnabled ? '#fde68a' : '#e2e8f0'}`,
-          borderRadius: '12px',
-          padding: '14px 16px',
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '12px',
-          boxSizing: 'border-box',
-        }}
-      >
-        <div style={{ minWidth: 0 }}>
-          <div
-            style={{
-              fontSize: '11px',
-              fontWeight: 700,
-              color: offlineModeEnabled ? '#b45309' : '#047857',
-              textTransform: 'uppercase',
-            }}
-          >
-            {offlineModeEnabled
-              ? 'Offline Queue Active'
-              : 'Local Workspace Ready'}
-          </div>
-          <div
-            style={{
-              fontSize: '13px',
-              fontWeight: 700,
-              color: '#0f172a',
-              marginTop: '2px',
-            }}
-          >
-            {offlineModeEnabled
-              ? `Billing continues offline (${transactions.length} local bills stored on device)`
-              : 'All recorded bills are saved locally in your browser workspace'}
-          </div>
-        </div>
-
-        <div
-          style={{
-            display: 'flex',
-            gap: '8px',
-            flexWrap: 'wrap',
-            flexShrink: 0,
-          }}
-        >
-          <button
-            type="button"
-            onClick={onToggleOfflineMode}
-            style={{
-              backgroundColor: offlineModeEnabled ? '#d97706' : '#ffffff',
-              color: offlineModeEnabled ? '#ffffff' : '#0f172a',
-              border: '1px solid #cbd5e1',
-              borderRadius: '8px',
-              padding: '7px 12px',
-              fontSize: '12px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            {offlineModeEnabled
-              ? 'Disable Offline Mode'
-              : 'Enable Offline Mode'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onSyncOfflineQueue();
-              setSyncMessage(
-                `Local state verified (${transactions.length} orders intact).`
-              );
-            }}
-            style={{
-              backgroundColor: '#ea580c',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '8px',
-              padding: '7px 12px',
-              fontSize: '12px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            Sync local queue
-          </button>
-        </div>
-      </div>
-
-      <div
-        style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
           gap: '12px',
           minWidth: 0,
         }}
@@ -3643,7 +3525,7 @@ function SalesReportsAndOfflineView({
           </div>
           <div
             style={{
-              fontSize: '20px',
+              fontSize: '18px',
               fontWeight: 700,
               color: '#0f172a',
               marginTop: '4px',
@@ -3665,7 +3547,7 @@ function SalesReportsAndOfflineView({
           <div style={{ fontSize: '11px', color: '#64748b' }}>Cash</div>
           <div
             style={{
-              fontSize: '18px',
+              fontSize: '17px',
               fontWeight: 700,
               color: '#0f172a',
               marginTop: '4px',
@@ -3687,7 +3569,7 @@ function SalesReportsAndOfflineView({
           <div style={{ fontSize: '11px', color: '#64748b' }}>UPI</div>
           <div
             style={{
-              fontSize: '18px',
+              fontSize: '17px',
               fontWeight: 700,
               color: '#0f172a',
               marginTop: '4px',
@@ -3709,7 +3591,7 @@ function SalesReportsAndOfflineView({
           <div style={{ fontSize: '11px', color: '#64748b' }}>Card</div>
           <div
             style={{
-              fontSize: '18px',
+              fontSize: '17px',
               fontWeight: 700,
               color: '#0f172a',
               marginTop: '4px',
@@ -3726,38 +3608,61 @@ function SalesReportsAndOfflineView({
 
 type SubscriptionAndPricingViewProps = {
   currentPlan: PlanCycle;
+  trialDaysLeft: number;
   onSelectPlan: (plan: PlanCycle) => void;
-  onOpenSuperAdmin: () => void;
 };
 
 function SubscriptionAndPricingView({
   currentPlan,
+  trialDaysLeft,
   onSelectPlan,
-  onOpenSuperAdmin,
 }: SubscriptionAndPricingViewProps) {
   const plans: {
     id: PlanCycle;
+    title: string;
     price: string;
     cadence: string;
     note: string;
+    ctaActive: string;
+    ctaSelect: string;
+    highlight?: boolean;
   }[] = [
     {
+      id: 'Free Trial',
+      title: '1 Month Free Trial',
+      price: '₹0',
+      cadence: `30 days free · ${trialDaysLeft} days remaining`,
+      note: 'Full POS billing, menu & categories, order history & local backup',
+      ctaActive: 'Trial Active',
+      ctaSelect: 'Start 1-Month Free Trial',
+      highlight: true,
+    },
+    {
       id: 'Monthly',
+      title: 'Monthly',
       price: '₹699',
-      cadence: 'Every month',
+      cadence: 'Every month after trial',
       note: 'POS billing, menu & categories, local history',
+      ctaActive: 'Current Plan',
+      ctaSelect: 'Select Monthly',
     },
     {
       id: 'Quarterly',
+      title: 'Quarterly',
       price: '₹1,899',
       cadence: 'Every 3 months',
       note: 'Save ₹198 per quarter with priority setup',
+      ctaActive: 'Current Plan',
+      ctaSelect: 'Select Quarterly',
     },
     {
       id: 'Annual',
+      title: 'Annual',
       price: '₹6,999',
-      cadence: 'Every year · Active Annual Plan',
+      cadence: 'Every year · Best value',
       note: 'Best value for multi-table kitchens & reports',
+      ctaActive: 'Current Plan',
+      ctaSelect: 'Select Annual',
     },
   ];
 
@@ -3771,56 +3676,32 @@ function SubscriptionAndPricingView({
         minWidth: 0,
       }}
     >
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '10px',
-        }}
-      >
-        <div style={{ minWidth: 0 }}>
-          <h2
-            style={{
-              margin: '2px 0 0',
-              fontSize: '20px',
-              fontWeight: 700,
-              color: '#0f172a',
-            }}
-          >
-            Subscription &amp; pricing plans
-          </h2>
-          <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>
-            Active plan: <strong>{currentPlan}</strong>
-            {currentPlan === 'Annual' ? ' (₹6,999 / year · Active)' : ''} •
-            Restaurant transaction data stays in your local workspace
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={onOpenSuperAdmin}
+      <div>
+        <h2
           style={{
-            backgroundColor: '#0f172a',
-            color: '#ffffff',
-            border: 'none',
-            borderRadius: '8px',
-            padding: '8px 14px',
-            fontSize: '12px',
-            fontWeight: 600,
-            cursor: 'pointer',
-            flexShrink: 0,
+            margin: '2px 0 0',
+            fontSize: '18px',
+            fontWeight: 700,
+            color: '#0f172a',
           }}
         >
-          Super Admin →
-        </button>
+          Subscription &amp; pricing plans
+        </h2>
+        <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>
+          Active plan: <strong>{currentPlan}</strong>
+          {currentPlan === 'Free Trial'
+            ? ` (${trialDaysLeft} of 30 trial days left)`
+            : currentPlan === 'Annual'
+            ? ' (₹6,999 / year · Active)'
+            : ''}{' '}
+          • Restaurant transaction data stays in your local workspace
+        </p>
       </div>
 
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
           gap: '14px',
           minWidth: 0,
         }}
@@ -3831,10 +3712,15 @@ function SubscriptionAndPricingView({
             <div
               key={p.id}
               style={{
-                backgroundColor: '#ffffff',
-                border: isCurrent ? '2px solid #ea580c' : '1px solid #e2e8f0',
+                backgroundColor:
+                  p.highlight && !isCurrent ? '#fffaf5' : '#ffffff',
+                border: isCurrent
+                  ? '2px solid #ea580c'
+                  : p.highlight
+                  ? '1.5px solid #fdba74'
+                  : '1px solid #e2e8f0',
                 borderRadius: '12px',
-                padding: '18px',
+                padding: '16px',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
@@ -3859,9 +3745,9 @@ function SubscriptionAndPricingView({
                       color: '#0f172a',
                     }}
                   >
-                    {p.id}
+                    {p.title}
                   </span>
-                  {isCurrent && (
+                  {isCurrent ? (
                     <span
                       style={{
                         backgroundColor: '#fff7ed',
@@ -3876,11 +3762,26 @@ function SubscriptionAndPricingView({
                     >
                       Active
                     </span>
-                  )}
+                  ) : p.highlight ? (
+                    <span
+                      style={{
+                        backgroundColor: '#ecfdf5',
+                        color: '#047857',
+                        border: '1px solid #a7f3d0',
+                        borderRadius: '999px',
+                        padding: '2px 8px',
+                        fontSize: '10px',
+                        fontWeight: 700,
+                        flexShrink: 0,
+                      }}
+                    >
+                      1 Month Free
+                    </span>
+                  ) : null}
                 </div>
                 <div
                   style={{
-                    fontSize: '24px',
+                    fontSize: '22px',
                     fontWeight: 800,
                     color: '#0f172a',
                     marginTop: '8px',
@@ -3919,7 +3820,7 @@ function SubscriptionAndPricingView({
                   cursor: 'pointer',
                 }}
               >
-                {isCurrent ? 'Current Plan' : `Select ${p.id}`}
+                {isCurrent ? p.ctaActive : p.ctaSelect}
               </button>
             </div>
           );
@@ -3989,7 +3890,7 @@ function SuperAdminView({
           <h2
             style={{
               margin: '2px 0 0',
-              fontSize: '20px',
+              fontSize: '18px',
               fontWeight: 700,
               color: '#0f172a',
             }}
@@ -4024,7 +3925,7 @@ function SuperAdminView({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
           gap: '12px',
           minWidth: 0,
         }}
@@ -4048,7 +3949,7 @@ function SuperAdminView({
             <div style={{ fontSize: '11px', color: '#64748b' }}>{label}</div>
             <div
               style={{
-                fontSize: '20px',
+                fontSize: '18px',
                 fontWeight: 700,
                 color: '#0f172a',
                 marginTop: '4px',
@@ -4087,7 +3988,7 @@ function SuperAdminView({
             borderCollapse: 'collapse',
             fontSize: '12px',
             textAlign: 'left',
-            minWidth: '600px',
+            minWidth: '520px',
           }}
         >
           <thead>
@@ -4443,9 +4344,30 @@ function SuperAdminView({
   );
 }
 
+const STORAGE_KEY = 'kadaiflow-restaurant';
+
+type SavedRestaurant = {
+  name: string;
+  owner: string;
+  city: string;
+  cuisine: string;
+  email: string;
+};
+
+function loadSavedRestaurant(): SavedRestaurant | null {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
+  const savedRestaurant = useMemo(() => loadSavedRestaurant(), []);
+
   const [screen, setScreen] = useState<AppScreen>('landing');
   const [authSubView, setAuthSubView] = useState<AuthSubView>('login');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [windowWidth, setWindowWidth] = useState<number>(() =>
     typeof window !== 'undefined' ? window.innerWidth : 1280
@@ -4453,7 +4375,11 @@ export default function App() {
 
   useEffect(() => {
     const handleResize = () => {
-      setWindowWidth(window.innerWidth);
+      const nextWidth = window.innerWidth;
+      setWindowWidth(nextWidth);
+      if (nextWidth > 640) {
+        setMobileMenuOpen(false);
+      }
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
@@ -4486,10 +4412,18 @@ export default function App() {
   const [registerStatus, setRegisterStatus] = useState('');
   const [isRegistered, setIsRegistered] = useState(false);
 
-  const [registeredRestaurantName, setRegisteredRestaurantName] = useState('');
-  const [registeredOwnerName, setRegisteredOwnerName] = useState('');
-  const [registeredCity, setRegisteredCity] = useState('');
-  const [registeredCuisine, setRegisteredCuisine] = useState('');
+  const [registeredRestaurantName, setRegisteredRestaurantName] = useState(
+    savedRestaurant?.name || ''
+  );
+  const [registeredOwnerName, setRegisteredOwnerName] = useState(
+    savedRestaurant?.owner || ''
+  );
+  const [registeredCity, setRegisteredCity] = useState(
+    savedRestaurant?.city || ''
+  );
+  const [registeredCuisine, setRegisteredCuisine] = useState(
+    savedRestaurant?.cuisine || ''
+  );
 
   const [activeNav, setActiveNav] = useState<NavTab>('Dashboard');
   const [billingSubView, setBillingSubView] = useState<BillingSubView>('pos');
@@ -4509,8 +4443,8 @@ export default function App() {
     useState<TransactionRow | null>(null);
 
   const [isOpenForService, setIsOpenForService] = useState(true);
-  const [offlineModeEnabled, setOfflineModeEnabled] = useState(false);
-  const [currentPlan, setCurrentPlan] = useState<PlanCycle>('Monthly');
+  const [currentPlan, setCurrentPlan] = useState<PlanCycle>('Free Trial');
+  const [trialDaysLeft, setTrialDaysLeft] = useState<number>(30);
   const [superAdminMode, setSuperAdminMode] = useState(false);
   const [adminRestaurants, setAdminRestaurants] = useState<
     AdminRestaurantRecord[]
@@ -4539,13 +4473,25 @@ export default function App() {
   const [productBanner, setProductBanner] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
 
+  const handleSelectPlan = (plan: PlanCycle) => {
+    setCurrentPlan(plan);
+    if (plan === 'Free Trial') {
+      setTrialDaysLeft(30);
+      setProductBanner('1 Month Free Trial (30 days) activated!');
+    } else {
+      setProductBanner(`Switched plan to ${plan}.`);
+    }
+  };
+
   const goToLanding = () => {
+    setMobileMenuOpen(false);
     setLoginStatus('');
     setRegisterStatus('');
     setScreen('landing');
   };
 
   const goToLogin = () => {
+    setMobileMenuOpen(false);
     setLoginStatus('');
     setRegisterStatus('');
     setForgotStatus('');
@@ -4568,6 +4514,7 @@ export default function App() {
   };
 
   const goToDashboard = () => {
+    setMobileMenuOpen(false);
     setLoginStatus('');
     setRegisterStatus('');
     setSuperAdminMode(false);
@@ -4617,6 +4564,7 @@ export default function App() {
   };
 
   const openAddProduct = () => {
+    setMobileMenuOpen(false);
     setSuperAdminMode(false);
     setMenuTableMode(false);
     setProductBanner('');
@@ -4634,6 +4582,7 @@ export default function App() {
   };
 
   const handleNavSelect = (item: NavTab) => {
+    setMobileMenuOpen(false);
     setSuperAdminMode(false);
     setProductBanner('');
     if (item === 'Menu') {
@@ -4654,6 +4603,17 @@ export default function App() {
     }
     setActiveNav(item);
   };
+
+  const displayRestaurantName =
+    registeredRestaurantName || restaurantName.trim();
+  const activeRestaurantName =
+    displayRestaurantName.trim() || 'Your Restaurant';
+  const displayOwnerName = registeredOwnerName || ownerName.trim();
+  const displayCity = registeredCity || city.trim();
+  const displayCuisine = registeredCuisine || cuisine;
+  const displayVerificationEmail =
+    regEmail.trim() || email.trim() || 'you@example.com';
+  const kadaiPrefix = getKadaiPrefix(activeRestaurantName);
 
   const handleSaveProduct = (saved: MenuProduct, mode: 'add' | 'edit') => {
     setProducts((prev) => {
@@ -4735,10 +4695,16 @@ export default function App() {
       taxableAmount: totalVal,
       amount: totalVal,
       payment: status,
-      dateTimeLabel: '02 Dec 2026, 12:29 PM',
-      cashier: displayOwnerName || 'Meena R.',
+      dateTimeLabel: new Date().toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+      cashier: displayOwnerName || 'Owner',
       customer: 'Walk-in guest',
-      device: offlineModeEnabled ? 'Offline terminal' : 'Front counter',
+      device: 'Front counter',
     };
   };
 
@@ -4750,7 +4716,7 @@ export default function App() {
     setActiveInvoiceOrder(savedOrder);
     setCart([]);
     setProductBanner(
-      `Bill #${getKadaiPrefix(displayRestaurantName)}-${
+      `Bill #${getKadaiPrefix(activeRestaurantName)}-${
         savedOrder.orderNum
       } saved in Order History.`
     );
@@ -4784,6 +4750,7 @@ export default function App() {
   };
 
   const handleOpenInvoice = (txn: TransactionRow) => {
+    setMobileMenuOpen(false);
     setSuperAdminMode(false);
     setActiveInvoiceOrder(txn);
     setBillingSubView('invoice-detail');
@@ -4851,20 +4818,22 @@ export default function App() {
     setRegisteredOwnerName(ownerName.trim());
     setRegisteredCity(city.trim());
     setRegisteredCuisine(cuisine);
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        name: restaurantName.trim(),
+        owner: ownerName.trim(),
+        city: city.trim(),
+        cuisine,
+        email: regEmail.trim(),
+      })
+    );
     setIsRegistered(true);
     setRegisterStatus('Your Kadai or Restaurant is Registered !');
   };
 
-  const displayRestaurantName =
-    registeredRestaurantName || restaurantName.trim();
-  const displayOwnerName = registeredOwnerName || ownerName.trim();
-  const displayCity = registeredCity || city.trim();
-  const displayCuisine = registeredCuisine || cuisine;
-  const displayVerificationEmail =
-    regEmail.trim() || email.trim() || 'arun@annapoornakitchen.in';
-  const kadaiPrefix = getKadaiPrefix(displayRestaurantName);
-
   const handleNewBill = () => {
+    setMobileMenuOpen(false);
     setSuperAdminMode(false);
     setBillingSubView('pos');
     setActiveNav('POS Billing');
@@ -4917,8 +4886,11 @@ export default function App() {
         : 'Category Management';
     }
     if (activeNav === 'Order History') return 'Order History';
-    if (activeNav === 'Sales Reports') return 'Sales Reports & Offline Mode';
-    if (activeNav === 'Subscription') return 'Subscription & Active Annual Plan';
+    if (activeNav === 'Sales Reports') return 'Sales Reports & Local Workspace';
+    if (activeNav === 'Subscription')
+      return currentPlan === 'Free Trial'
+        ? `1 Month Free Trial · ${trialDaysLeft} days left`
+        : `Subscription & ${currentPlan} Plan`;
     if (activeNav === 'POS Billing') {
       if (billingSubView === 'payment-selection') {
         if (selectedPaymentMethod === 'UPI') return 'Payment Selection • UPI';
@@ -4932,8 +4904,7 @@ export default function App() {
           return 'Payment Success • Card';
         return 'Payment Success';
       }
-      if (billingSubView === 'invoice-detail')
-        return 'Invoice & 80mm Receipt';
+      if (billingSubView === 'invoice-detail') return 'Invoice & 80mm Receipt';
       if (billingSubView === 'export-local') return 'Export • Local Data';
       return 'POS Billing';
     }
@@ -4943,12 +4914,14 @@ export default function App() {
   }, [
     activeNav,
     billingSubView,
+    currentPlan,
     isMobileView,
     isTabletView,
     latestCompletedOrder?.paymentMethod,
     menuTableMode,
     selectedPaymentMethod,
     superAdminMode,
+    trialDaysLeft,
   ]);
 
   const authHeaderLabel = useMemo(() => {
@@ -4958,12 +4931,153 @@ export default function App() {
     return 'Login';
   }, [authSubView]);
 
+  const navItems: NavTab[] = [
+    'Dashboard',
+    'POS Billing',
+    'Menu',
+    'Categories',
+    'Order History',
+    'Sales Reports',
+    'Subscription',
+  ];
+
+  const renderSidebarContent = () => (
+    <>
+      <div>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            padding: '4px 8px 16px',
+            borderBottom: '1px solid rgba(148, 163, 184, 0.16)',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              minWidth: 0,
+            }}
+          >
+            <KadaiFlowLogo size={32} />
+            <div style={{ minWidth: 0 }}>
+              <div
+                style={{
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  letterSpacing: '0.03em',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                KADAI FLOW
+              </div>
+              {displayRestaurantName && (
+                <div
+                  style={{
+                    fontSize: '10px',
+                    color: '#cbd5e1',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {displayRestaurantName}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {isMobileView && (
+            <button
+              type="button"
+              aria-label="Close navigation menu"
+              onClick={() => setMobileMenuOpen(false)}
+              style={{
+                background: 'transparent',
+                border: '1px solid rgba(148, 163, 184, 0.25)',
+                color: '#cbd5e1',
+                borderRadius: '6px',
+                padding: '4px 8px',
+                fontSize: '12px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                flexShrink: 0,
+              }}
+            >
+              ✕
+            </button>
+          )}
+        </div>
+
+        <nav
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '4px',
+            marginTop: '14px',
+          }}
+        >
+          {navItems.map((item) => {
+            const active = !superAdminMode && activeNav === item;
+            return (
+              <button
+                key={item}
+                type="button"
+                onClick={() => handleNavSelect(item)}
+                style={{
+                  textAlign: 'left',
+                  backgroundColor: active ? '#ea580c' : 'transparent',
+                  color: active ? '#ffffff' : '#cbd5e1',
+                  border: 'none',
+                  borderRadius: '8px',
+                  padding: '9px 12px',
+                  fontSize: '12px',
+                  fontWeight: active ? 600 : 500,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {item}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      <button
+        type="button"
+        onClick={goToLogin}
+        style={{
+          width: '100%',
+          boxSizing: 'border-box',
+          backgroundColor: 'rgba(30, 41, 59, 0.9)',
+          color: '#e2e8f0',
+          border: '1px solid rgba(148, 163, 184, 0.25)',
+          borderRadius: '8px',
+          padding: '8px 12px',
+          fontSize: '12px',
+          fontWeight: 600,
+          cursor: 'pointer',
+          marginTop: '14px',
+        }}
+      >
+        ← Logout
+      </button>
+    </>
+  );
+
   return (
     <div
       style={{
-        minHeight: '100vh',
+        minHeight: '100dvh',
         width: '100%',
-        overflowX: 'hidden',
+        maxWidth: '100%',
+        overflowX: 'clip',
         boxSizing: 'border-box',
         fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
         backgroundColor: screen === 'dashboard' ? '#f8fafc' : '#1e1b18',
@@ -5037,7 +5151,8 @@ export default function App() {
       {screen === 'trial-expired' && (
         <div
           style={{
-            minHeight: '100vh',
+            minHeight: '100dvh',
+            width: '100%',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -5120,7 +5235,7 @@ export default function App() {
       {screen === 'welcome' && (
         <div
           style={{
-            minHeight: '100vh',
+            minHeight: '100dvh',
             width: '100%',
             backgroundColor: '#f8fafc',
             color: '#0f172a',
@@ -5131,8 +5246,11 @@ export default function App() {
             minWidth: 0,
           }}
         >
+          {/* Left dark panel with increased landing image opacity */}
           <div
             style={{
+              position: 'relative',
+              overflow: 'hidden',
               backgroundColor: '#0f172a',
               color: '#ffffff',
               padding: '28px 24px',
@@ -5144,7 +5262,30 @@ export default function App() {
               boxSizing: 'border-box',
             }}
           >
-            <div>
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                backgroundImage: `url(${LANDING_BG_IMAGE})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                opacity: 0.26,
+                pointerEvents: 'none',
+              }}
+            />
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background:
+                  'linear-gradient(180deg, rgba(15, 23, 42, 0.58) 0%, rgba(15, 23, 42, 0.76) 100%)',
+                pointerEvents: 'none',
+              }}
+            />
+
+            <div style={{ position: 'relative', zIndex: 1 }}>
               <div
                 style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
               >
@@ -5189,7 +5330,14 @@ export default function App() {
               </p>
             </div>
 
-            <div style={{ fontSize: '11px', color: '#94a3b8' }}>
+            <div
+              style={{
+                position: 'relative',
+                zIndex: 1,
+                fontSize: '11px',
+                color: '#94a3b8',
+              }}
+            >
               Welcome • Your local workspace
             </div>
           </div>
@@ -5228,8 +5376,7 @@ export default function App() {
             <p
               style={{ margin: '0 0 20px', fontSize: '12px', color: '#64748b' }}
             >
-              You&apos;re all set,{' '}
-              {displayRestaurantName || 'Annapoorna Kitchen'}
+              You&apos;re all set, {activeRestaurantName}
             </p>
 
             <div
@@ -5334,15 +5481,16 @@ export default function App() {
         <div
           style={{
             position: 'relative',
-            minHeight: '100vh',
+            minHeight: '100dvh',
             width: '100%',
-            overflowX: 'hidden',
+            maxWidth: '100%',
+            overflowX: 'clip',
             color: '#ffffff',
             backgroundColor: '#1e1b18',
-            backgroundImage:
-              'url(https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=1600&q=80)',
+            backgroundImage: `url(${LANDING_BG_IMAGE})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
             boxSizing: 'border-box',
           }}
         >
@@ -5412,7 +5560,9 @@ export default function App() {
               </button>
             ) : (
               <span style={{ fontSize: '12px', color: '#e2e8f0' }}>
-                {screen === 'auth' ? authHeaderLabel : 'Restaurant Registration'}
+                {screen === 'auth'
+                  ? authHeaderLabel
+                  : 'Restaurant Registration'}
               </span>
             )}
           </header>
@@ -5421,7 +5571,7 @@ export default function App() {
             style={{
               position: 'relative',
               zIndex: 20,
-              minHeight: 'calc(100vh - 70px)',
+              minHeight: 'calc(100dvh - 70px)',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -5712,7 +5862,7 @@ export default function App() {
                   type="text"
                   value={forgotIdentifier}
                   onChange={(e) => setForgotIdentifier(e.target.value)}
-                  placeholder="arun@annapoornakitchen.in"
+                  placeholder="you@example.com"
                   style={{
                     width: '100%',
                     boxSizing: 'border-box',
@@ -6204,10 +6354,10 @@ export default function App() {
                 >
                   <option value="South Indian">South Indian</option>
                   <option value="Tiffin & Filter Coffee">
-                    Tiffin & Filter Coffee
+                    Tiffin &amp; Filter Coffee
                   </option>
                   <option value="Multi-Cuisine">Multi-Cuisine</option>
-                  <option value="Bakery & Sweets">Bakery & Sweets</option>
+                  <option value="Bakery & Sweets">Bakery &amp; Sweets</option>
                 </select>
 
                 <label
@@ -6355,147 +6505,72 @@ export default function App() {
         <div
           style={{
             display: 'flex',
-            flexDirection: isMobileView ? 'column' : 'row',
-            minHeight: '100vh',
+            flexDirection: 'row',
+            minHeight: '100dvh',
             width: '100%',
-            overflowX: 'hidden',
+            maxWidth: '100%',
+            overflowX: 'clip',
             backgroundColor: '#f8fafc',
             boxSizing: 'border-box',
           }}
         >
-          <aside
-            style={{
-              width: isMobileView ? '100%' : isTabletView ? '176px' : '220px',
-              flexShrink: 0,
-              backgroundColor: '#0f172a',
-              color: '#f8fafc',
-              display: 'flex',
-              flexDirection: isMobileView ? 'row' : 'column',
-              justifyContent: 'space-between',
-              alignItems: isMobileView ? 'center' : 'stretch',
-              overflowX: isMobileView ? 'auto' : 'visible',
-              padding: isMobileView
-                ? '10px 12px'
-                : isTabletView
-                ? '14px 10px'
-                : '18px 14px',
-              gap: isMobileView ? '10px' : 0,
-              boxSizing: 'border-box',
-            }}
-          >
-            <div
+          {!isMobileView && (
+            <aside
               style={{
+                width: isTabletView ? '184px' : '220px',
+                flexShrink: 0,
+                backgroundColor: '#0f172a',
+                color: '#f8fafc',
                 display: 'flex',
-                flexDirection: isMobileView ? 'row' : 'column',
-                alignItems: isMobileView ? 'center' : 'stretch',
-                gap: isMobileView ? '10px' : 0,
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                padding: isTabletView ? '14px 10px' : '18px 14px',
+                boxSizing: 'border-box',
               }}
             >
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px',
-                  padding: isMobileView ? '0 4px 0 0' : '4px 8px 16px',
-                  borderBottom: isMobileView
-                    ? 'none'
-                    : '1px solid rgba(148, 163, 184, 0.16)',
-                }}
-              >
-                <KadaiFlowLogo size={32} />
-                <div style={{ minWidth: 0 }}>
-                  <div
-                    style={{
-                      fontSize: '13px',
-                      fontWeight: 700,
-                      letterSpacing: '0.04em',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    KADAI FLOW
-                  </div>
-                  {!isMobileView && displayRestaurantName && (
-                    <div
-                      style={{
-                        fontSize: '11px',
-                        color: '#cbd5e1',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {displayRestaurantName}
-                    </div>
-                  )}
-                </div>
-              </div>
+              {renderSidebarContent()}
+            </aside>
+          )}
 
-              <nav
+          {isMobileView && mobileMenuOpen && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation Menu"
+              style={{
+                position: 'fixed',
+                inset: 0,
+                zIndex: 45,
+                display: 'flex',
+              }}
+            >
+              <aside
                 style={{
+                  width: '220px',
+                  maxWidth: '78vw',
+                  height: '100%',
+                  backgroundColor: '#0f172a',
+                  color: '#f8fafc',
                   display: 'flex',
-                  flexDirection: isMobileView ? 'row' : 'column',
-                  gap: '4px',
-                  marginTop: isMobileView ? 0 : '14px',
-                }}
-              >
-                {(
-                  [
-                    'Dashboard',
-                    'POS Billing',
-                    'Menu',
-                    'Categories',
-                    'Order History',
-                    'Sales Reports',
-                    'Subscription',
-                  ] as NavTab[]
-                ).map((item) => {
-                  const active = !superAdminMode && activeNav === item;
-                  return (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => handleNavSelect(item)}
-                      style={{
-                        textAlign: 'left',
-                        whiteSpace: 'nowrap',
-                        backgroundColor: active ? '#ea580c' : 'transparent',
-                        color: active ? '#ffffff' : '#cbd5e1',
-                        border: 'none',
-                        borderRadius: '8px',
-                        padding: isMobileView ? '7px 10px' : '9px 12px',
-                        fontSize: '12px',
-                        fontWeight: active ? 600 : 500,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {item}
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
-
-            {!isMobileView && (
-              <button
-                type="button"
-                onClick={goToLogin}
-                style={{
-                  width: '100%',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  padding: '16px 12px',
                   boxSizing: 'border-box',
-                  backgroundColor: 'rgba(30, 41, 59, 0.9)',
-                  color: '#e2e8f0',
-                  border: '1px solid rgba(148, 163, 184, 0.25)',
-                  borderRadius: '8px',
-                  padding: '8px 12px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
+                  boxShadow: '12px 0 32px rgba(15, 23, 42, 0.35)',
+                  overflowY: 'auto',
                 }}
               >
-                ← Logout
-              </button>
-            )}
-          </aside>
+                {renderSidebarContent()}
+              </aside>
+              <div
+                onClick={() => setMobileMenuOpen(false)}
+                style={{
+                  flex: 1,
+                  backgroundColor: 'rgba(15, 23, 42, 0.45)',
+                }}
+              />
+            </div>
+          )}
 
           <div
             style={{
@@ -6511,7 +6586,7 @@ export default function App() {
                 backgroundColor: '#ffffff',
                 borderBottom: '1px solid #e2e8f0',
                 padding: isMobileView
-                  ? '10px 14px'
+                  ? '10px 12px'
                   : isTabletView
                   ? '12px 16px'
                   : '12px 22px',
@@ -6519,24 +6594,56 @@ export default function App() {
                 flexWrap: 'wrap',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                gap: '10px',
+                gap: '8px',
                 boxSizing: 'border-box',
               }}
             >
-              <div style={{ minWidth: 0 }}>
-                <div
-                  style={{
-                    fontSize: '14px',
-                    fontWeight: 700,
-                    color: '#0f172a',
-                  }}
-                >
-                  {superAdminMode
-                    ? 'PRCBO Tech · Super Admin'
-                    : displayRestaurantName || 'Annapoorna Kitchen'}
-                </div>
-                <div style={{ fontSize: '11px', color: '#64748b' }}>
-                  {headerSubtitle}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  minWidth: 0,
+                }}
+              >
+                {isMobileView && (
+                  <button
+                    type="button"
+                    aria-label="Open navigation menu"
+                    aria-expanded={mobileMenuOpen}
+                    onClick={() => setMobileMenuOpen(true)}
+                    style={{
+                      backgroundColor: '#f8fafc',
+                      color: '#0f172a',
+                      border: '1px solid #cbd5e1',
+                      borderRadius: '8px',
+                      padding: '6px 8px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <HamburgerIcon />
+                  </button>
+                )}
+
+                <div style={{ minWidth: 0 }}>
+                  <div
+                    style={{
+                      fontSize: isMobileView ? '13px' : '14px',
+                      fontWeight: 700,
+                      color: '#0f172a',
+                    }}
+                  >
+                    {superAdminMode
+                      ? 'PRCBO Tech · Super Admin'
+                      : activeRestaurantName}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#64748b' }}>
+                    {headerSubtitle}
+                  </div>
                 </div>
               </div>
 
@@ -6544,7 +6651,7 @@ export default function App() {
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '8px',
+                  gap: '6px',
                   flexWrap: 'wrap',
                   flexShrink: 0,
                 }}
@@ -6561,7 +6668,7 @@ export default function App() {
                     color: '#334155',
                     border: '1px solid #cbd5e1',
                     borderRadius: '8px',
-                    padding: '6px 10px',
+                    padding: '5px 9px',
                     fontSize: '11px',
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -6580,17 +6687,13 @@ export default function App() {
                       isOpenForService ? '#a7f3d0' : '#fecaca'
                     }`,
                     borderRadius: '999px',
-                    padding: '5px 12px',
+                    padding: '5px 10px',
                     fontSize: '11px',
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
-                  {offlineModeEnabled
-                    ? '● Offline Local'
-                    : isOpenForService
-                    ? '● Online'
-                    : '● Closed'}
+                  {isOpenForService ? '● Online' : '● Closed'}
                 </button>
 
                 <button
@@ -6601,8 +6704,8 @@ export default function App() {
                     color: '#ffffff',
                     border: 'none',
                     borderRadius: '8px',
-                    padding: '7px 14px',
-                    fontSize: '12px',
+                    padding: '6px 12px',
+                    fontSize: '11px',
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
@@ -6621,7 +6724,7 @@ export default function App() {
                   : '20px 22px',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '16px',
+                gap: '14px',
                 minWidth: 0,
                 boxSizing: 'border-box',
               }}
@@ -6676,7 +6779,7 @@ export default function App() {
                 <CategoryManagementSection
                   categories={categories}
                   products={products}
-                  restaurantName={displayRestaurantName}
+                  restaurantName={activeRestaurantName}
                   city={displayCity}
                   kadaiPrefix={kadaiPrefix}
                   isTabletView={isTabletView}
@@ -6701,17 +6804,12 @@ export default function App() {
                 <SalesReportsAndOfflineView
                   transactions={transactions}
                   kadaiPrefix={kadaiPrefix}
-                  offlineModeEnabled={offlineModeEnabled}
-                  onToggleOfflineMode={() =>
-                    setOfflineModeEnabled((prev) => !prev)
-                  }
-                  onSyncOfflineQueue={() => {}}
                 />
               ) : activeNav === 'Subscription' ? (
                 <SubscriptionAndPricingView
                   currentPlan={currentPlan}
-                  onSelectPlan={(plan) => setCurrentPlan(plan)}
-                  onOpenSuperAdmin={() => setSuperAdminMode(true)}
+                  trialDaysLeft={trialDaysLeft}
+                  onSelectPlan={handleSelectPlan}
                 />
               ) : activeNav === 'Menu' ? (
                 <div
@@ -6846,7 +6944,7 @@ export default function App() {
                             borderCollapse: 'collapse',
                             fontSize: '12px',
                             textAlign: 'left',
-                            minWidth: '500px',
+                            minWidth: '460px',
                           }}
                         >
                           <thead>
@@ -6999,7 +7097,7 @@ export default function App() {
                       product={editingProduct}
                       existingProducts={products}
                       categories={categories.map((c) => c.name)}
-                      restaurantName={displayRestaurantName}
+                      restaurantName={activeRestaurantName}
                       city={displayCity}
                       kadaiPrefix={kadaiPrefix}
                       onSelectExistingProductToEdit={(prod) => {
@@ -7054,7 +7152,7 @@ export default function App() {
                   <OrderDetailsInvoiceView
                     transaction={activeInvoiceOrder}
                     kadaiPrefix={kadaiPrefix}
-                    restaurantName={displayRestaurantName}
+                    restaurantName={activeRestaurantName}
                     city={displayCity}
                     isTabletView={isTabletView}
                     onBackToHistory={() => setActiveNav('Order History')}
@@ -7065,7 +7163,7 @@ export default function App() {
                       backgroundColor: '#ffffff',
                       border: '1px solid #e2e8f0',
                       borderRadius: '12px',
-                      padding: '54px 24px',
+                      padding: '44px 18px',
                       textAlign: 'center',
                       boxSizing: 'border-box',
                     }}
@@ -7146,7 +7244,7 @@ export default function App() {
                         backgroundColor: '#ffffff',
                         border: '1px solid #e2e8f0',
                         borderRadius: '12px',
-                        padding: '16px',
+                        padding: '14px',
                         minWidth: 0,
                         boxSizing: 'border-box',
                       }}
@@ -7197,7 +7295,7 @@ export default function App() {
                         style={{
                           display: 'grid',
                           gridTemplateColumns:
-                            'repeat(auto-fill, minmax(175px, 1fr))',
+                            'repeat(auto-fill, minmax(150px, 1fr))',
                           gap: '10px',
                           minWidth: 0,
                         }}
@@ -7326,7 +7424,7 @@ export default function App() {
                         backgroundColor: '#ffffff',
                         border: '1px solid #e2e8f0',
                         borderRadius: '12px',
-                        padding: '16px',
+                        padding: '14px',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: '12px',
@@ -7513,7 +7611,7 @@ export default function App() {
                       flexWrap: 'wrap',
                       justifyContent: 'space-between',
                       alignItems: 'center',
-                      gap: '8px',
+                      gap: '6px',
                       minWidth: 0,
                     }}
                   >
@@ -7521,7 +7619,7 @@ export default function App() {
                       <h2
                         style={{
                           margin: 0,
-                          fontSize: isMobileView ? '17px' : '20px',
+                          fontSize: isMobileView ? '16px' : '20px',
                           fontWeight: 700,
                           color: '#0f172a',
                         }}
@@ -7533,7 +7631,7 @@ export default function App() {
                       <p
                         style={{
                           margin: '3px 0 0 0',
-                          fontSize: '12px',
+                          fontSize: '11px',
                           color: '#64748b',
                         }}
                       >
@@ -7544,7 +7642,7 @@ export default function App() {
                     </div>
                     <span
                       style={{
-                        fontSize: '12px',
+                        fontSize: '11px',
                         color: '#475569',
                         fontWeight: 500,
                         flexShrink: 0,
@@ -7558,9 +7656,9 @@ export default function App() {
                     style={{
                       display: 'grid',
                       gridTemplateColumns: isMobileView
-                        ? 'minmax(0, 1fr) minmax(0, 1fr)'
-                        : 'repeat(auto-fit, minmax(160px, 1fr))',
-                      gap: '12px',
+                        ? 'minmax(0, 1fr)'
+                        : 'repeat(auto-fit, minmax(150px, 1fr))',
+                      gap: '10px',
                       minWidth: 0,
                     }}
                   >
@@ -7569,7 +7667,7 @@ export default function App() {
                         backgroundColor: '#ffffff',
                         border: '1px solid #e2e8f0',
                         borderRadius: '10px',
-                        padding: '14px',
+                        padding: '12px',
                         minWidth: 0,
                         boxSizing: 'border-box',
                       }}
@@ -7579,7 +7677,7 @@ export default function App() {
                       </div>
                       <div
                         style={{
-                          fontSize: '20px',
+                          fontSize: '18px',
                           fontWeight: 700,
                           color: '#0f172a',
                           marginTop: '4px',
@@ -7595,7 +7693,7 @@ export default function App() {
                         backgroundColor: '#ffffff',
                         border: '1px solid #e2e8f0',
                         borderRadius: '10px',
-                        padding: '14px',
+                        padding: '12px',
                         minWidth: 0,
                         boxSizing: 'border-box',
                       }}
@@ -7605,7 +7703,7 @@ export default function App() {
                       </div>
                       <div
                         style={{
-                          fontSize: '20px',
+                          fontSize: '18px',
                           fontWeight: 700,
                           color: '#0f172a',
                           marginTop: '4px',
@@ -7621,7 +7719,7 @@ export default function App() {
                         backgroundColor: '#ffffff',
                         border: '1px solid #e2e8f0',
                         borderRadius: '10px',
-                        padding: '14px',
+                        padding: '12px',
                         minWidth: 0,
                         boxSizing: 'border-box',
                       }}
@@ -7631,7 +7729,7 @@ export default function App() {
                       </div>
                       <div
                         style={{
-                          fontSize: '20px',
+                          fontSize: '18px',
                           fontWeight: 700,
                           color: '#0f172a',
                           marginTop: '4px',
@@ -7646,7 +7744,7 @@ export default function App() {
                         backgroundColor: '#ffffff',
                         border: '1px solid #e2e8f0',
                         borderRadius: '10px',
-                        padding: '14px',
+                        padding: '12px',
                         minWidth: 0,
                         boxSizing: 'border-box',
                       }}
@@ -7656,7 +7754,7 @@ export default function App() {
                       </div>
                       <div
                         style={{
-                          fontSize: '20px',
+                          fontSize: '18px',
                           fontWeight: 700,
                           color: '#ea580c',
                           marginTop: '4px',
@@ -7673,8 +7771,8 @@ export default function App() {
                       display: 'grid',
                       gridTemplateColumns: isTabletView
                         ? 'minmax(0, 1fr)'
-                        : 'repeat(auto-fit, minmax(260px, 1fr))',
-                      gap: '14px',
+                        : 'repeat(auto-fit, minmax(240px, 1fr))',
+                      gap: '12px',
                       minWidth: 0,
                     }}
                   >
@@ -7683,7 +7781,7 @@ export default function App() {
                         backgroundColor: '#ffffff',
                         border: '1px solid #e2e8f0',
                         borderRadius: '10px',
-                        padding: '16px',
+                        padding: '14px',
                         minWidth: 0,
                         boxSizing: 'border-box',
                         overflow: 'hidden',
@@ -7694,7 +7792,7 @@ export default function App() {
                       </div>
                       <div
                         style={{
-                          fontSize: '18px',
+                          fontSize: '17px',
                           fontWeight: 700,
                           color: '#0f172a',
                           marginTop: '2px',
@@ -7708,7 +7806,7 @@ export default function App() {
                         viewBox="0 0 360 110"
                         style={{
                           width: '100%',
-                          height: '105px',
+                          height: '96px',
                           marginTop: '8px',
                         }}
                       >
@@ -7760,7 +7858,7 @@ export default function App() {
                         backgroundColor: '#ffffff',
                         border: '1px solid #e2e8f0',
                         borderRadius: '10px',
-                        padding: '16px',
+                        padding: '14px',
                         minWidth: 0,
                         boxSizing: 'border-box',
                       }}
@@ -7884,7 +7982,7 @@ export default function App() {
                       backgroundColor: '#ffffff',
                       border: '1px solid #e2e8f0',
                       borderRadius: '10px',
-                      padding: '16px',
+                      padding: '14px',
                       minWidth: 0,
                       boxSizing: 'border-box',
                     }}
@@ -7895,7 +7993,7 @@ export default function App() {
                         flexWrap: 'wrap',
                         justifyContent: 'space-between',
                         alignItems: 'center',
-                        gap: '10px',
+                        gap: '8px',
                         marginBottom: '12px',
                       }}
                     >
@@ -7914,16 +8012,16 @@ export default function App() {
                           display: 'flex',
                           flexWrap: 'wrap',
                           alignItems: 'center',
-                          gap: '8px',
+                          gap: '6px',
                         }}
                       >
                         <input
                           type="text"
                           value={orderSearch}
                           onChange={(e) => setOrderSearch(e.target.value)}
-                          placeholder={`Check order (e.g. ${kadaiPrefix}-1001)`}
+                          placeholder={`Order # (${kadaiPrefix}-1001)`}
                           style={{
-                            padding: '5px 10px',
+                            padding: '5px 8px',
                             borderRadius: '6px',
                             border: '1px solid #cbd5e1',
                             fontSize: '11px',
@@ -7942,7 +8040,7 @@ export default function App() {
                               type="button"
                               onClick={() => setPaymentFilter(tab)}
                               style={{
-                                padding: '5px 10px',
+                                padding: '5px 9px',
                                 borderRadius: '6px',
                                 border: '1px solid',
                                 borderColor: isSelected ? '#ea580c' : '#cbd5e1',
