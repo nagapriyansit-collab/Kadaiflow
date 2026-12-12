@@ -2105,15 +2105,16 @@ export function PaymentSelectionView({
                 display: 'flex',
                 justifyContent: 'space-between',
                 gap: '10px',
-                fontSize: '15px',
-                fontWeight: 700,
-                color: '#0f172a',
+                fontSize: '20px',
+                fontWeight: 800,
+                fontVariantNumeric: 'tabular-nums',
+                color: '#18181B',
                 borderTop: '1px solid #e2e8f0',
-                paddingTop: '8px',
+                paddingTop: '10px',
               }}
             >
               <span>Total payable</span>
-              <span style={{ color: '#ea580c', whiteSpace: 'nowrap' }}>
+              <span style={{ color: '#ea580c', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                 ₹{totalAmount.toFixed(2)}
               </span>
             </div>
@@ -2128,8 +2129,8 @@ export function PaymentSelectionView({
               color: '#ffffff',
               border: 'none',
               borderRadius: '8px',
-              padding: '10px 14px',
-              fontSize: '13px',
+              padding: '12px 16px',
+              fontSize: '15px',
               fontWeight: 600,
               cursor: 'pointer',
             }}
@@ -2208,8 +2209,8 @@ function PaymentSuccessView({
           Payment successful
         </h2>
         <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
-          You&apos;re all paid up • Bill {billNo} • {transaction.paymentMethod}{' '}
-          • {transaction.orderType} ({transaction.table})
+          You&apos;re all paid up • Bill {billNo} • {transaction.orderType} (
+          {transaction.table})
         </p>
 
         <div
@@ -2242,8 +2243,7 @@ function PaymentSuccessView({
           </div>
           {transaction.paymentRef && (
             <div style={{ marginTop: '4px' }}>
-              <strong>{transaction.paymentMethod} Ref:</strong>{' '}
-              {transaction.paymentRef}
+              <strong>Ref:</strong> {transaction.paymentRef}
             </div>
           )}
           <div style={{ marginTop: '4px' }}>
@@ -2315,7 +2315,7 @@ function OrderHistoryView({
   onGoToPos,
 }: OrderHistoryViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [paymentFilter, setPaymentFilter] = useState<'All' | PaymentMethod>(
+  const [paymentFilter] = useState<'All' | PaymentMethod>(
     'All'
   );
   const [orderTypeFilter, setOrderTypeFilter] = useState<
@@ -2518,31 +2518,6 @@ function OrderHistoryView({
           <label
             style={{ fontSize: '11px', color: '#475569', fontWeight: 600 }}
           >
-            Payment:{' '}
-            <select
-              value={paymentFilter}
-              onChange={(e) =>
-                setPaymentFilter(e.target.value as 'All' | PaymentMethod)
-              }
-              style={{
-                padding: '5px 8px',
-                borderRadius: '6px',
-                border: '1px solid #cbd5e1',
-                fontSize: '11px',
-                color: '#0f172a',
-                backgroundColor: '#ffffff',
-              }}
-            >
-              <option value="All">All</option>
-              <option value="Cash">Cash</option>
-              <option value="UPI">UPI</option>
-              <option value="Card">Card</option>
-            </select>
-          </label>
-
-          <label
-            style={{ fontSize: '11px', color: '#475569', fontWeight: 600 }}
-          >
             Order type:{' '}
             <select
               value={orderTypeFilter}
@@ -2647,7 +2622,6 @@ function OrderHistoryView({
                 <th style={{ padding: '8px 6px', fontWeight: 600 }}>
                   Type / Table
                 </th>
-                <th style={{ padding: '8px 6px', fontWeight: 600 }}>Payment</th>
                 <th style={{ padding: '8px 6px', fontWeight: 600 }}>Total</th>
                 <th style={{ padding: '8px 6px', fontWeight: 600 }}>Status</th>
                 <th
@@ -2681,9 +2655,6 @@ function OrderHistoryView({
                     </td>
                     <td style={{ padding: '10px 6px', color: '#475569' }}>
                       {txn.orderType} · {txn.table}
-                    </td>
-                    <td style={{ padding: '10px 6px', color: '#475569' }}>
-                      {txn.paymentMethod}
                     </td>
                     <td
                       style={{
@@ -3159,7 +3130,6 @@ function OrderDetailsInvoiceView({
               'Items',
               String(transaction.lineItems.reduce((s, l) => s + l.qty, 0)),
             ],
-            ['Payment method', transaction.paymentMethod],
             ...(transaction.paymentRef
               ? [['Reference', transaction.paymentRef]]
               : []),
@@ -3380,7 +3350,7 @@ function SalesReportsAndOfflineView({
   >('Today');
   const [syncMessage, setSyncMessage] = useState('');
 
-  const totalsByMethod = useMemo(() => {
+  useMemo(() => {
     const map: Record<PaymentMethod, number> = { Cash: 0, UPI: 0, Card: 0 };
     transactions.forEach((t) => {
       if (t.payment === 'Paid') {
@@ -3572,8 +3542,9 @@ function SalesReportsAndOfflineView({
             <span
               className="tabular-nums font-heading"
               style={{
-                fontSize: '20px',
-                fontWeight: 700,
+                fontSize: '28px',
+                fontWeight: 800,
+                fontVariantNumeric: 'tabular-nums',
                 color: '#18181B',
               }}
             >
@@ -3608,80 +3579,15 @@ function SalesReportsAndOfflineView({
           </div>
           <div
             style={{
-              fontSize: '18px',
-              fontWeight: 700,
-              color: '#0f172a',
+              fontSize: '24px',
+              fontWeight: 800,
+              fontVariantNumeric: 'tabular-nums',
+              color: '#18181B',
               marginTop: '4px',
               whiteSpace: 'nowrap',
             }}
           >
             ₹{grossSales.toFixed(2)}
-          </div>
-        </div>
-        <div
-          style={{
-            backgroundColor: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: '10px',
-            padding: '14px',
-            minWidth: 0,
-          }}
-        >
-          <div style={{ fontSize: '11px', color: '#64748b' }}>Cash</div>
-          <div
-            style={{
-              fontSize: '17px',
-              fontWeight: 700,
-              color: '#0f172a',
-              marginTop: '4px',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            ₹{totalsByMethod.Cash.toFixed(2)}
-          </div>
-        </div>
-        <div
-          style={{
-            backgroundColor: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: '10px',
-            padding: '14px',
-            minWidth: 0,
-          }}
-        >
-          <div style={{ fontSize: '11px', color: '#64748b' }}>UPI</div>
-          <div
-            style={{
-              fontSize: '17px',
-              fontWeight: 700,
-              color: '#0f172a',
-              marginTop: '4px',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            ₹{totalsByMethod.UPI.toFixed(2)}
-          </div>
-        </div>
-        <div
-          style={{
-            backgroundColor: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: '10px',
-            padding: '14px',
-            minWidth: 0,
-          }}
-        >
-          <div style={{ fontSize: '11px', color: '#64748b' }}>Card</div>
-          <div
-            style={{
-              fontSize: '17px',
-              fontWeight: 700,
-              color: '#0f172a',
-              marginTop: '4px',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            ₹{totalsByMethod.Card.toFixed(2)}
           </div>
         </div>
       </div>
@@ -5108,8 +5014,8 @@ export default function App() {
                   color: active ? '#FFFFFF' : '#A1A1AA',
                   border: 'none',
                   borderRadius: '8px',
-                  padding: '9px 12px',
-                  fontSize: '12px',
+                  padding: '10px 12px',
+                  fontSize: isMobileView ? '14px' : '16px',
                   fontWeight: active ? 600 : 500,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
@@ -6621,7 +6527,7 @@ export default function App() {
                 backgroundColor: '#ffffff',
                 borderBottom: '1px solid #e2e8f0',
                 padding: isMobileView
-                  ? '10px 12px'
+                  ? '12px 16px'
                   : isTabletView
                   ? '12px 16px'
                   : '12px 22px',
@@ -6722,27 +6628,29 @@ export default function App() {
                   flexShrink: 0,
                 }}
               >
-                <button
-                  type="button"
-                  aria-label="Export"
-                  onClick={() => {
-                    setSuperAdminMode(false);
-                    setActiveNav('POS Bill');
-                    setBillingSubView('export-local');
-                  }}
-                  style={{
-                    backgroundColor: '#ffffff',
-                    color: '#334155',
-                    border: '1px solid #cbd5e1',
-                    borderRadius: '8px',
-                    padding: isMobileView ? '5px 8px' : '5px 9px',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {isMobileView ? '↓' : 'Export'}
-                </button>
+                {!isMobileView && (
+                  <button
+                    type="button"
+                    aria-label="Export"
+                    onClick={() => {
+                      setSuperAdminMode(false);
+                      setActiveNav('POS Bill');
+                      setBillingSubView('export-local');
+                    }}
+                    style={{
+                      backgroundColor: '#ffffff',
+                      color: '#334155',
+                      border: '1px solid #cbd5e1',
+                      borderRadius: '8px',
+                      padding: '5px 9px',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Export
+                  </button>
+                )}
 
                 <button
                   type="button"
@@ -6771,8 +6679,8 @@ export default function App() {
                     color: '#ffffff',
                     border: 'none',
                     borderRadius: '8px',
-                    padding: '6px 12px',
-                    fontSize: '11px',
+                    padding: isMobileView ? '10px 14px' : '11px 16px',
+                    fontSize: isMobileView ? '14px' : '16px',
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
@@ -6785,9 +6693,7 @@ export default function App() {
             <main
               style={{
                 padding: isMobileView
-                  ? activeNav === 'POS Bill' && billingSubView === 'pos'
-                    ? '12px 12px 256px'
-                    : '14px 14px 96px'
+                  ? '12px 12px 144px'
                   : isTabletView
                   ? '16px'
                   : '20px 22px',
@@ -7364,12 +7270,12 @@ export default function App() {
                             style={{
                               width: '100%',
                               boxSizing: 'border-box',
-                              padding: '8px 12px',
-                              borderRadius: '8px',
+                              padding: '10px 16px',
+                              borderRadius: '9999px',
                               border: '1px solid #E4E4E7',
                               backgroundColor: '#F4F4F5',
                               color: '#18181B',
-                              fontSize: '12px',
+                              fontSize: '14px',
                             }}
                           />
                           <div
@@ -7393,8 +7299,8 @@ export default function App() {
                                     }
                                     style={{
                                       flexShrink: 0,
-                                      padding: '5px 12px',
-                                      borderRadius: '999px',
+                                      padding: '6px 16px',
+                                      borderRadius: '9999px',
                                       border: active
                                         ? '1px solid #0D9488'
                                         : '1px solid #E4E4E7',
@@ -7402,8 +7308,8 @@ export default function App() {
                                         ? '#0D9488'
                                         : '#FFFFFF',
                                       color: active ? '#FFFFFF' : '#71717A',
-                                      fontSize: '11px',
-                                      fontWeight: 600,
+                                      fontSize: '12px',
+                                      fontWeight: active ? 600 : 500,
                                       cursor: 'pointer',
                                       whiteSpace: 'nowrap',
                                     }}
@@ -7423,7 +7329,7 @@ export default function App() {
                           gridTemplateColumns: isMobileView
                             ? 'repeat(2, minmax(0, 1fr))'
                             : 'repeat(auto-fill, minmax(150px, 1fr))',
-                          gap: '10px',
+                          gap: isMobileView ? '12px' : '10px',
                           minWidth: 0,
                         }}
                       >
@@ -7441,9 +7347,12 @@ export default function App() {
                             })
                           : products
                         ).map((prod) => {
+                          const cartItem = cart.find(
+                            (c) => c.product.id === prod.id
+                          );
+                          const itemQty = cartItem?.qty || 0;
                           const isSelectedInCart =
-                            isMobileView &&
-                            cart.some((c) => c.product.id === prod.id);
+                            isMobileView && itemQty > 0;
                           return (
                           <div
                             key={prod.id}
@@ -7467,12 +7376,16 @@ export default function App() {
                               e.currentTarget.style.boxShadow = 'none';
                             }}
                             style={{
+                              position: 'relative',
                               border: isSelectedInCart
                                 ? '2px solid #0D9488'
                                 : '1px solid #E4E4E7',
-                              borderRadius: '10px',
+                              borderRadius: isMobileView ? '16px' : '10px',
                               padding: '12px',
                               backgroundColor: '#FFFFFF',
+                              boxShadow: isMobileView
+                                ? '0 1px 2px 0 rgba(0, 0, 0, 0.05)'
+                                : 'none',
                               display: 'flex',
                               flexDirection: 'column',
                               justifyContent: 'space-between',
@@ -7484,11 +7397,33 @@ export default function App() {
                                 'border-color 150ms ease, box-shadow 150ms ease',
                             }}
                           >
-                            <div style={{ minWidth: 0 }}>
+                            {isSelectedInCart && (
+                              <span
+                                aria-label="Added to bill"
+                                style={{
+                                  position: 'absolute',
+                                  top: '8px',
+                                  right: '8px',
+                                  width: '20px',
+                                  height: '20px',
+                                  borderRadius: '9999px',
+                                  backgroundColor: '#0D9488',
+                                  color: '#FFFFFF',
+                                  fontSize: '11px',
+                                  fontWeight: 700,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              >
+                                ✓
+                              </span>
+                            )}
+                            <div style={{ minWidth: 0, paddingRight: isSelectedInCart ? '22px' : 0 }}>
                               <div
                                 style={{
-                                  fontSize: '10px',
-                                  fontWeight: 600,
+                                  fontSize: isMobileView ? '12px' : '14px',
+                                  fontWeight: 500,
                                   color: '#71717A',
                                 }}
                               >
@@ -7497,10 +7432,15 @@ export default function App() {
                               <div
                                 className="font-heading"
                                 style={{
-                                  fontSize: '13px',
+                                  fontSize: isMobileView ? '16px' : '18px',
                                   fontWeight: 700,
+                                  lineHeight: 1.375,
                                   color: '#18181B',
                                   marginTop: '2px',
+                                  display: '-webkit-box',
+                                  WebkitLineClamp: 2,
+                                  WebkitBoxOrient: 'vertical',
+                                  overflow: 'hidden',
                                   overflowWrap: 'anywhere',
                                 }}
                               >
@@ -7519,14 +7459,81 @@ export default function App() {
                               <span
                                 className="tabular-nums"
                                 style={{
-                                  fontSize: '13px',
-                                  fontWeight: 700,
+                                  fontSize: isMobileView ? '16px' : '18px',
+                                  fontWeight: 800,
                                   color: '#0D9488',
+                                  fontVariantNumeric: 'tabular-nums',
                                   whiteSpace: 'nowrap',
                                 }}
                               >
                                 ₹{prod.price.toFixed(2)}
                               </span>
+                              {isSelectedInCart && (
+                                <div
+                                  onClick={(e) => e.stopPropagation()}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '6px',
+                                    backgroundColor: '#F4F4F5',
+                                    borderRadius: '9999px',
+                                    padding: '2px 6px',
+                                  }}
+                                >
+                                  <button
+                                    type="button"
+                                    aria-label={`Decrease ${prod.name}`}
+                                    onClick={() =>
+                                      setCart((prev) =>
+                                        prev
+                                          .map((c) =>
+                                            c.product.id === prod.id
+                                              ? { ...c, qty: c.qty - 1 }
+                                              : c
+                                          )
+                                          .filter((c) => c.qty > 0)
+                                      )
+                                    }
+                                    style={{
+                                      border: 'none',
+                                      background: 'transparent',
+                                      color: '#18181B',
+                                      fontWeight: 700,
+                                      fontSize: '12px',
+                                      cursor: 'pointer',
+                                      padding: '0 3px',
+                                    }}
+                                  >
+                                    −
+                                  </button>
+                                  <span
+                                    className="tabular-nums"
+                                    style={{
+                                      fontSize: '11px',
+                                      fontWeight: 700,
+                                      color: '#0D9488',
+                                    }}
+                                  >
+                                    {itemQty}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    aria-label={`Increase ${prod.name}`}
+                                    onClick={() => addToCart(prod)}
+                                    style={{
+                                      border: 'none',
+                                      background: 'transparent',
+                                      color: '#18181B',
+                                      fontWeight: 700,
+                                      fontSize: '12px',
+                                      cursor: 'pointer',
+                                      padding: '0 3px',
+                                    }}
+                                  >
+                                    +
+                                  </button>
+                                </div>
+                              )}
                             </div>
                           </div>
                           );
@@ -7589,7 +7596,9 @@ export default function App() {
                                 justifyContent: 'space-between',
                                 alignItems: 'flex-start',
                                 gap: '10px',
-                                fontSize: '12px',
+                                fontSize: isMobileView ? '14px' : '16px',
+                                fontWeight: 600,
+                                color: '#18181B',
                                 paddingBottom: '6px',
                                 borderBottom: '1px solid #f1f5f9',
                               }}
@@ -7600,10 +7609,10 @@ export default function App() {
                                   overflowWrap: 'anywhere',
                                 }}
                               >
-                                {c.qty}x {c.product.name}
+                                <span style={{ fontVariantNumeric: 'tabular-nums' }}>{c.qty}x</span> {c.product.name}
                               </span>
                               <strong
-                                style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
+                                style={{ whiteSpace: 'nowrap', flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}
                               >
                                 ₹{(c.qty * c.product.price).toFixed(2)}
                               </strong>
@@ -7637,14 +7646,15 @@ export default function App() {
                             display: 'flex',
                             justifyContent: 'space-between',
                             gap: '10px',
-                            fontWeight: 700,
-                            fontSize: '14px',
-                            color: '#0f172a',
+                            color: '#18181B',
                             marginTop: '6px',
+                            fontSize: isMobileView ? '20px' : '24px',
+                            fontWeight: 800,
+                            fontVariantNumeric: 'tabular-nums',
                           }}
                         >
                           <span>Grand total</span>
-                          <span style={{ whiteSpace: 'nowrap' }}>
+                          <span style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                             ₹{cartTotal.toFixed(2)}
                           </span>
                         </div>
@@ -7663,11 +7673,11 @@ export default function App() {
                           disabled={cart.length === 0}
                           style={{
                             backgroundColor: '#ffffff',
-                            color: cart.length === 0 ? '#94a3b8' : '#0f172a',
+                            color: cart.length === 0 ? '#94a3b8' : '#18181B',
                             border: '1px solid #cbd5e1',
                             borderRadius: '8px',
-                            padding: '8px 10px',
-                            fontSize: '12px',
+                            padding: '11px 12px',
+                            fontSize: isMobileView ? '14px' : '15px',
                             fontWeight: 600,
                             cursor:
                               cart.length === 0 ? 'not-allowed' : 'pointer',
@@ -7683,11 +7693,11 @@ export default function App() {
                           disabled={cart.length === 0}
                           style={{
                             backgroundColor: '#ffffff',
-                            color: cart.length === 0 ? '#94a3b8' : '#0f172a',
+                            color: cart.length === 0 ? '#94a3b8' : '#18181B',
                             border: '1px solid #cbd5e1',
                             borderRadius: '8px',
-                            padding: '8px 10px',
-                            fontSize: '12px',
+                            padding: '11px 12px',
+                            fontSize: isMobileView ? '14px' : '15px',
                             fontWeight: 600,
                             cursor:
                               cart.length === 0 ? 'not-allowed' : 'pointer',
@@ -7755,12 +7765,12 @@ export default function App() {
                             style={{
                               width: '100%',
                               boxSizing: 'border-box',
-                              padding: '6px 10px',
+                              padding: '8px 12px',
                               borderRadius: '6px',
                               border: '1px solid #E4E4E7',
                               backgroundColor: '#FFFFFF',
                               color: '#18181B',
-                              fontSize: '12px',
+                              fontSize: isMobileView ? '14px' : '16px',
                               fontWeight: 500,
                             }}
                           />
@@ -7787,8 +7797,8 @@ export default function App() {
                           color: '#FFFFFF',
                           border: 'none',
                           borderRadius: '8px',
-                          padding: '10px 12px',
-                          fontSize: '12px',
+                          padding: '12px 16px',
+                          fontSize: isMobileView ? '14px' : '16px',
                           fontWeight: 600,
                           cursor: cart.length === 0 ? 'not-allowed' : 'pointer',
                           transition: 'background-color 150ms ease',
@@ -8730,16 +8740,18 @@ export default function App() {
                 aria-label="Mobile Bottom Navigation"
                 style={{
                   position: 'fixed',
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
+                  bottom: '12px',
+                  left: '12px',
+                  right: '12px',
                   zIndex: 50,
                   backgroundColor: '#18181B',
-                  borderTop: '1px solid #27272A',
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-                  height: '64px',
-                  padding: '4px 6px',
+                  borderRadius: '9999px',
+                  padding: '8px 12px',
+                  boxShadow:
+                    '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
                   boxSizing: 'border-box',
                 }}
               >
@@ -8761,24 +8773,24 @@ export default function App() {
                         handleNavSelect(entry.tab);
                       }}
                       style={{
-                        backgroundColor: 'transparent',
+                        backgroundColor: active ? '#0D9488' : 'transparent',
                         border: 'none',
-                        color: active ? '#0D9488' : '#A1A1AA',
-                        fontSize: '11px',
-                        fontWeight: active ? 700 : 500,
+                        borderRadius: '9999px',
+                        color: active ? '#FFFFFF' : '#A1A1AA',
+                        fontSize: '12px',
+                        fontWeight: active ? 600 : 500,
                         display: 'flex',
-                        flexDirection: 'column',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        gap: '2px',
+                        gap: '6px',
                         cursor: 'pointer',
-                        padding: '4px 2px',
+                        padding: active ? '8px 14px' : '8px 10px',
                       }}
                     >
                       <span style={{ fontSize: '15px', lineHeight: 1 }}>
                         {entry.icon}
                       </span>
-                      <span>{entry.label}</span>
+                      {active && <span>{entry.label}</span>}
                     </button>
                   );
                 })}
@@ -8786,35 +8798,43 @@ export default function App() {
                   type="button"
                   onClick={() => setMobileMoreOpen((prev) => !prev)}
                   style={{
-                    backgroundColor: 'transparent',
-                    border: 'none',
-                    color:
+                    backgroundColor:
                       mobileMoreOpen ||
                       (!superAdminMode &&
                         (activeNav === 'Category' ||
                           activeNav === 'Sale Report' ||
                           activeNav === 'Subscription'))
                         ? '#0D9488'
+                        : 'transparent',
+                    border: 'none',
+                    borderRadius: '9999px',
+                    color:
+                      mobileMoreOpen ||
+                      (!superAdminMode &&
+                        (activeNav === 'Category' ||
+                          activeNav === 'Sale Report' ||
+                          activeNav === 'Subscription'))
+                        ? '#FFFFFF'
                         : '#A1A1AA',
-                    fontSize: '11px',
-                    fontWeight: mobileMoreOpen ? 700 : 500,
+                    fontSize: '12px',
+                    fontWeight: mobileMoreOpen ? 600 : 500,
                     display: 'flex',
-                    flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '2px',
+                    gap: '6px',
                     cursor: 'pointer',
-                    padding: '4px 2px',
+                    padding:
+                      mobileMoreOpen ||
+                      (!superAdminMode &&
+                        (activeNav === 'Category' ||
+                          activeNav === 'Sale Report' ||
+                          activeNav === 'Subscription'))
+                        ? '8px 14px'
+                        : '8px 10px',
                   }}
                 >
                   <span style={{ fontSize: '15px', lineHeight: 1 }}>⋯</span>
-                  <span>More</span>
-                </button>
-              </nav>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
+                  {(mobileMoreOpen ||
+                    (!superAdminMode &&
+                      (activeNav === 'Category' ||
+ 
