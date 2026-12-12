@@ -8837,4 +8837,16 @@ export default function App() {
                   {(mobileMoreOpen ||
                     (!superAdminMode &&
                       (activeNav === 'Category' ||
- 
+                        activeNav === 'Sale Report' ||
+                        activeNav === 'Subscription'))) && (
+                    <span>More</span>
+                  )}
+                </button>
+              </nav>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
