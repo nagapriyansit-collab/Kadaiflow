@@ -21,6 +21,13 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+input,
+select,
+textarea {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #18181b;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -36,6 +43,10 @@ body,
 
 body {
   display: block;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #18181b;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 #root {
