@@ -1,13 +1,29 @@
 import React, { useState, useMemo, useEffect } from 'react';
-
-type NavTab =
-  | 'POS Bill'
-  | 'Menu'
-  | 'Category'
-  | 'Dashboard'
-  | 'Order History'
-  | 'Sale Report'
-  | 'Subscription';
+import type {
+  Bill,
+  BusinessSettings,
+  CartItem as PosCartItem,
+  Customer,
+  NavTab,
+  Product,
+  StaffMember,
+} from './types';
+import {
+  DEFAULT_CUSTOMERS,
+  DEFAULT_PRODUCTS,
+  DEFAULT_SETTINGS,
+  DEFAULT_STAFF,
+  STORAGE_KEYS,
+  loadFromStorage,
+  saveToStorage,
+} from './storage';
+import { DashboardView } from './components/DashboardView';
+import { NewBillView } from './components/NewBillView';
+import { BillHistoryView } from './components/BillHistoryView';
+import { CustomersView } from './components/CustomersView';
+import { ReportsView } from './components/ReportsView';
+import { SettingsView } from './components/SettingsView';
+import { ReceiptPreviewModal } from './components/ReceiptPreviewModal';
 
 type AuthSubView =
   | 'login'
@@ -2105,15 +2121,16 @@ export function PaymentSelectionView({
                 display: 'flex',
                 justifyContent: 'space-between',
                 gap: '10px',
-                fontSize: '15px',
-                fontWeight: 700,
-                color: '#0f172a',
+                fontSize: '20px',
+                fontWeight: 800,
+                fontVariantNumeric: 'tabular-nums',
+                color: '#18181B',
                 borderTop: '1px solid #e2e8f0',
-                paddingTop: '8px',
+                paddingTop: '10px',
               }}
             >
               <span>Total payable</span>
-              <span style={{ color: '#ea580c', whiteSpace: 'nowrap' }}>
+              <span style={{ color: '#ea580c', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                 ₹{totalAmount.toFixed(2)}
               </span>
             </div>
@@ -2128,8 +2145,8 @@ export function PaymentSelectionView({
               color: '#ffffff',
               border: 'none',
               borderRadius: '8px',
-              padding: '10px 14px',
-              fontSize: '13px',
+              padding: '12px 16px',
+              fontSize: '15px',
               fontWeight: 600,
               cursor: 'pointer',
             }}
@@ -2208,8 +2225,8 @@ function PaymentSuccessView({
           Payment successful
         </h2>
         <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
-          You&apos;re all paid up • Bill {billNo} • {transaction.paymentMethod}{' '}
-          • {transaction.orderType} ({transaction.table})
+          You&apos;re all paid up • Bill {billNo} • {transaction.orderType} (
+          {transaction.table})
         </p>
 
         <div
@@ -2242,8 +2259,7 @@ function PaymentSuccessView({
           </div>
           {transaction.paymentRef && (
             <div style={{ marginTop: '4px' }}>
-              <strong>{transaction.paymentMethod} Ref:</strong>{' '}
-              {transaction.paymentRef}
+              <strong>Ref:</strong> {transaction.paymentRef}
             </div>
           )}
           <div style={{ marginTop: '4px' }}>
@@ -2315,7 +2331,7 @@ function OrderHistoryView({
   onGoToPos,
 }: OrderHistoryViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [paymentFilter, setPaymentFilter] = useState<'All' | PaymentMethod>(
+  const [paymentFilter] = useState<'All' | PaymentMethod>(
     'All'
   );
   const [orderTypeFilter, setOrderTypeFilter] = useState<
@@ -2518,31 +2534,6 @@ function OrderHistoryView({
           <label
             style={{ fontSize: '11px', color: '#475569', fontWeight: 600 }}
           >
-            Payment:{' '}
-            <select
-              value={paymentFilter}
-              onChange={(e) =>
-                setPaymentFilter(e.target.value as 'All' | PaymentMethod)
-              }
-              style={{
-                padding: '5px 8px',
-                borderRadius: '6px',
-                border: '1px solid #cbd5e1',
-                fontSize: '11px',
-                color: '#0f172a',
-                backgroundColor: '#ffffff',
-              }}
-            >
-              <option value="All">All</option>
-              <option value="Cash">Cash</option>
-              <option value="UPI">UPI</option>
-              <option value="Card">Card</option>
-            </select>
-          </label>
-
-          <label
-            style={{ fontSize: '11px', color: '#475569', fontWeight: 600 }}
-          >
             Order type:{' '}
             <select
               value={orderTypeFilter}
@@ -2647,7 +2638,6 @@ function OrderHistoryView({
                 <th style={{ padding: '8px 6px', fontWeight: 600 }}>
                   Type / Table
                 </th>
-                <th style={{ padding: '8px 6px', fontWeight: 600 }}>Payment</th>
                 <th style={{ padding: '8px 6px', fontWeight: 600 }}>Total</th>
                 <th style={{ padding: '8px 6px', fontWeight: 600 }}>Status</th>
                 <th
@@ -2681,9 +2671,6 @@ function OrderHistoryView({
                     </td>
                     <td style={{ padding: '10px 6px', color: '#475569' }}>
                       {txn.orderType} · {txn.table}
-                    </td>
-                    <td style={{ padding: '10px 6px', color: '#475569' }}>
-                      {txn.paymentMethod}
                     </td>
                     <td
                       style={{
@@ -3159,7 +3146,6 @@ function OrderDetailsInvoiceView({
               'Items',
               String(transaction.lineItems.reduce((s, l) => s + l.qty, 0)),
             ],
-            ['Payment method', transaction.paymentMethod],
             ...(transaction.paymentRef
               ? [['Reference', transaction.paymentRef]]
               : []),
@@ -3380,7 +3366,7 @@ function SalesReportsAndOfflineView({
   >('Today');
   const [syncMessage, setSyncMessage] = useState('');
 
-  const totalsByMethod = useMemo(() => {
+  useMemo(() => {
     const map: Record<PaymentMethod, number> = { Cash: 0, UPI: 0, Card: 0 };
     transactions.forEach((t) => {
       if (t.payment === 'Paid') {
@@ -3572,8 +3558,9 @@ function SalesReportsAndOfflineView({
             <span
               className="tabular-nums font-heading"
               style={{
-                fontSize: '20px',
-                fontWeight: 700,
+                fontSize: '28px',
+                fontWeight: 800,
+                fontVariantNumeric: 'tabular-nums',
                 color: '#18181B',
               }}
             >
@@ -3608,80 +3595,15 @@ function SalesReportsAndOfflineView({
           </div>
           <div
             style={{
-              fontSize: '18px',
-              fontWeight: 700,
-              color: '#0f172a',
+              fontSize: '24px',
+              fontWeight: 800,
+              fontVariantNumeric: 'tabular-nums',
+              color: '#18181B',
               marginTop: '4px',
               whiteSpace: 'nowrap',
             }}
           >
             ₹{grossSales.toFixed(2)}
-          </div>
-        </div>
-        <div
-          style={{
-            backgroundColor: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: '10px',
-            padding: '14px',
-            minWidth: 0,
-          }}
-        >
-          <div style={{ fontSize: '11px', color: '#64748b' }}>Cash</div>
-          <div
-            style={{
-              fontSize: '17px',
-              fontWeight: 700,
-              color: '#0f172a',
-              marginTop: '4px',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            ₹{totalsByMethod.Cash.toFixed(2)}
-          </div>
-        </div>
-        <div
-          style={{
-            backgroundColor: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: '10px',
-            padding: '14px',
-            minWidth: 0,
-          }}
-        >
-          <div style={{ fontSize: '11px', color: '#64748b' }}>UPI</div>
-          <div
-            style={{
-              fontSize: '17px',
-              fontWeight: 700,
-              color: '#0f172a',
-              marginTop: '4px',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            ₹{totalsByMethod.UPI.toFixed(2)}
-          </div>
-        </div>
-        <div
-          style={{
-            backgroundColor: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: '10px',
-            padding: '14px',
-            minWidth: 0,
-          }}
-        >
-          <div style={{ fontSize: '11px', color: '#64748b' }}>Card</div>
-          <div
-            style={{
-              fontSize: '17px',
-              fontWeight: 700,
-              color: '#0f172a',
-              marginTop: '4px',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            ₹{totalsByMethod.Card.toFixed(2)}
           </div>
         </div>
       </div>
@@ -4511,7 +4433,203 @@ export default function App() {
     savedRestaurant?.cuisine || ''
   );
 
-  const [activeNav, setActiveNav] = useState<NavTab>('POS Bill');
+  const [activeNav, setActiveNav] = useState<NavTab>('New Bill');
+
+  // POS Module State (persisted in localStorage)
+  const [posProducts, setPosProducts] = useState<Product[]>(() =>
+    loadFromStorage<Product[]>(STORAGE_KEYS.products, DEFAULT_PRODUCTS)
+  );
+  const [posCustomers, setPosCustomers] = useState<Customer[]>(() =>
+    loadFromStorage<Customer[]>(STORAGE_KEYS.customers, DEFAULT_CUSTOMERS)
+  );
+  const [posStaff, setPosStaff] = useState<StaffMember[]>(() =>
+    loadFromStorage<StaffMember[]>(STORAGE_KEYS.staff, DEFAULT_STAFF)
+  );
+  const [posSettings, setPosSettings] = useState<BusinessSettings>(() =>
+    loadFromStorage<BusinessSettings>(STORAGE_KEYS.settings, DEFAULT_SETTINGS)
+  );
+  const [posBills, setPosBills] = useState<Bill[]>(() =>
+    loadFromStorage<Bill[]>(STORAGE_KEYS.bills, [])
+  );
+  const [posCart, setPosCart] = useState<PosCartItem[]>([]);
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string>('');
+  const [receiptModalBill, setReceiptModalBill] = useState<Bill | null>(null);
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.products, posProducts);
+  }, [posProducts]);
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.customers, posCustomers);
+  }, [posCustomers]);
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.staff, posStaff);
+  }, [posStaff]);
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.settings, posSettings);
+  }, [posSettings]);
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.bills, posBills);
+  }, [posBills]);
+
+  const currentBillNumber = useMemo(() => {
+    const num = posSettings.autoNumbering
+      ? posSettings.nextBillNumber
+      : posBills.length + 1;
+    return `${posSettings.billPrefix}${String(num).padStart(4, '0')}`;
+  }, [posSettings.autoNumbering, posSettings.nextBillNumber, posSettings.billPrefix, posBills.length]);
+
+  const handlePosAddToCart = (product: Product) => {
+    setPosCart((prev) => {
+      const existing = prev.find((item) => item.product.id === product.id);
+      if (existing) {
+        return prev.map((item) =>
+          item.product.id === product.id
+            ? { ...item, qty: item.qty + 1 }
+            : item
+        );
+      }
+      return [...prev, { product, qty: 1 }];
+    });
+  };
+
+  const handlePosUpdateQty = (productId: string, delta: number) => {
+    setPosCart((prev) =>
+      prev
+        .map((item) =>
+          item.product.id === productId
+            ? { ...item, qty: item.qty + delta }
+            : item
+        )
+        .filter((item) => item.qty > 0)
+    );
+  };
+
+  const handlePosQuickAddCustomer = (name: string, phone: string): Customer => {
+    const newCust: Customer = {
+      id: `cust-${Date.now()}`,
+      name,
+      phone,
+      visits: 0,
+      totalSpent: 0,
+    };
+    setPosCustomers((prev) => [newCust, ...prev]);
+    return newCust;
+  };
+
+  const buildCurrentBill = (): Bill => {
+    const subtotal = posCart.reduce(
+      (sum, item) => sum + item.product.price * item.qty,
+      0
+    );
+    const customer = posCustomers.find((c) => c.id === selectedCustomerId);
+    return {
+      id: `bill-${Date.now()}`,
+      billNumber: currentBillNumber,
+      createdAt: new Date().toISOString(),
+      customerId: customer?.id,
+      customerName: customer?.name,
+      customerPhone: customer?.phone,
+      items: posCart.map((item) => ({
+        productId: item.product.id,
+        name: item.product.name,
+        category: item.product.category,
+        unitPrice: item.product.price,
+        qty: item.qty,
+        lineTotal: item.product.price * item.qty,
+      })),
+      subtotal,
+      grandTotal: subtotal,
+    };
+  };
+
+  const handlePosSaveBill = () => {
+    if (posCart.length === 0) return;
+    const bill = buildCurrentBill();
+    setPosBills((prev) => [bill, ...prev]);
+    if (bill.customerId) {
+      setPosCustomers((prev) =>
+        prev.map((c) =>
+          c.id === bill.customerId
+            ? {
+                ...c,
+                visits: c.visits + 1,
+                totalSpent: c.totalSpent + bill.grandTotal,
+              }
+            : c
+        )
+      );
+    }
+    if (posSettings.autoNumbering) {
+      setPosSettings((prev) => ({
+        ...prev,
+        nextBillNumber: prev.nextBillNumber + 1,
+      }));
+    }
+    setPosCart([]);
+    setSelectedCustomerId('');
+  };
+
+  const handlePosPrintReceipt = () => {
+    if (posCart.length === 0) return;
+    const bill = buildCurrentBill();
+    setReceiptModalBill(bill);
+  };
+
+  const handlePosSaveProduct = (
+    product: Omit<Product, 'id'>,
+    editId?: string
+  ) => {
+    if (editId) {
+      setPosProducts((prev) =>
+        prev.map((p) => (p.id === editId ? { ...product, id: editId } : p))
+      );
+    } else {
+      setPosProducts((prev) => [
+        ...prev,
+        { ...product, id: `prod-${Date.now()}` },
+      ]);
+    }
+  };
+
+  const handlePosDeleteProduct = (id: string) => {
+    setPosProducts((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  const handlePosSaveCustomer = (
+    customer: Omit<Customer, 'id' | 'visits' | 'totalSpent'>,
+    editId?: string
+  ) => {
+    if (editId) {
+      setPosCustomers((prev) =>
+        prev.map((c) => (c.id === editId ? { ...c, ...customer } : c))
+      );
+    } else {
+      setPosCustomers((prev) => [
+        { ...customer, id: `cust-${Date.now()}`, visits: 0, totalSpent: 0 },
+        ...prev,
+      ]);
+    }
+  };
+
+  const handlePosSaveStaff = (
+    member: Omit<StaffMember, 'id'>,
+    editId?: string
+  ) => {
+    if (editId) {
+      setPosStaff((prev) =>
+        prev.map((s) => (s.id === editId ? { ...member, id: editId } : s))
+      );
+    } else {
+      setPosStaff((prev) => [
+        ...prev,
+        { ...member, id: `staff-${Date.now()}` },
+      ]);
+    }
+  };
+
+  const handlePosDeleteStaff = (id: string) => {
+    setPosStaff((prev) => prev.filter((s) => s.id !== id));
+  };
   const [billingSubView, setBillingSubView] = useState<BillingSubView>('pos');
   const [selectedPaymentMethod] =
     useState<PaymentMethod>('Cash');
@@ -4604,7 +4722,7 @@ export default function App() {
     setLoginStatus('');
     setRegisterStatus('');
     setSuperAdminMode(false);
-    setActiveNav('POS Bill');
+    setActiveNav('New Bill');
     setBillingSubView('pos');
     setScreen('dashboard');
   };
@@ -4649,6 +4767,16 @@ export default function App() {
     setCategories(INITIAL_CATEGORIES);
   };
 
+  void CategoryManagementSection;
+  void OrderHistoryView;
+  void SalesReportsAndOfflineView;
+  void SubscriptionAndPricingView;
+  void handleSelectPlan;
+  void handleAddCategory;
+  void handleSaveEditedCategory;
+  void handleConfirmMoveAndDeleteCategory;
+  void handleResetDemoCategories;
+
   const openAddProduct = () => {
     setMobileMenuOpen(false);
     setSuperAdminMode(false);
@@ -4664,14 +4792,14 @@ export default function App() {
       availableForBilling: true,
       ordersLabel: '0 orders',
     });
-    setActiveNav('Menu');
+    setActiveNav('Settings');
   };
 
   const handleNavSelect = (item: NavTab) => {
     setMobileMenuOpen(false);
     setSuperAdminMode(false);
     setProductBanner('');
-    if (item === 'Menu') {
+    if (item === 'Settings') {
       setMenuTableMode(false);
       setProductFormMode('add');
       setEditingProduct({
@@ -4684,7 +4812,7 @@ export default function App() {
         ordersLabel: '0 orders',
       });
     }
-    if (item === 'POS Bill') {
+    if (item === 'New Bill') {
       setBillingSubView('pos');
     }
     setActiveNav(item);
@@ -4716,7 +4844,7 @@ export default function App() {
         : `Updated "${saved.name}" (₹${saved.price.toFixed(2)}) in local data.`
     );
     setBillingSubView('pos');
-    setActiveNav('POS Bill');
+    setActiveNav('New Bill');
   };
 
   const handleDeleteProduct = (id: string) => {
@@ -4728,7 +4856,7 @@ export default function App() {
     }
     setProductBanner('Product removed from local menu list.');
     setBillingSubView('pos');
-    setActiveNav('POS Bill');
+    setActiveNav('New Bill');
   };
 
   const addToCart = (prod: MenuProduct) => {
@@ -4834,7 +4962,7 @@ export default function App() {
     setSuperAdminMode(false);
     setActiveInvoiceOrder(txn);
     setBillingSubView('invoice-detail');
-    setActiveNav('POS Bill');
+    setActiveNav('New Bill');
   };
 
   const handleLoginSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -4916,7 +5044,7 @@ export default function App() {
     setMobileMenuOpen(false);
     setSuperAdminMode(false);
     setBillingSubView('pos');
-    setActiveNav('POS Bill');
+    setActiveNav('New Bill');
   };
 
   const togglePaymentStatus = (orderNum: number) => {
@@ -4955,23 +5083,19 @@ export default function App() {
 
   const headerSubtitle = useMemo(() => {
     if (superAdminMode) return 'Super Admin & Lifecycle';
-    if (activeNav === 'Menu') {
+    if (activeNav === 'Settings') {
       return menuTableMode
         ? 'Product Management • Table View'
         : 'Add/Edit Product • Menu';
     }
-    if (activeNav === 'Category') {
+    if (activeNav === 'Customers') {
       return isTabletView
         ? 'Category Management • Tablet'
         : 'Category Management';
     }
-    if (activeNav === 'Order History') return 'Order History';
-    if (activeNav === 'Sale Report') return 'Sales Reports & Local Workspace';
-    if (activeNav === 'Subscription')
-      return currentPlan === 'Free Trial'
-        ? `1 Month Free Trial · ${trialDaysLeft} days left`
-        : `Subscription & ${currentPlan} Plan`;
-    if (activeNav === 'POS Bill') {
+    if (activeNav === 'Bill History') return 'Bill History';
+    if (activeNav === 'Reports') return 'Sales Reports & Local Workspace';
+    if (activeNav === 'New Bill') {
       if (billingSubView === 'payment-success') {
         if (latestCompletedOrder?.paymentMethod === 'UPI')
           return 'Payment Success • UPI';
@@ -4981,7 +5105,7 @@ export default function App() {
       }
       if (billingSubView === 'invoice-detail') return 'Invoice & 80mm Receipt';
       if (billingSubView === 'export-local') return 'Export • Local Data';
-      return 'POS Bill';
+      return 'New Bill';
     }
     return isMobileView
       ? 'Dashboard • Mobile'
@@ -5007,13 +5131,12 @@ export default function App() {
   }, [authSubView]);
 
   const navItems: NavTab[] = [
-    'POS Bill',
-    'Menu',
-    'Category',
     'Dashboard',
-    'Order History',
-    'Sale Report',
-    'Subscription',
+    'New Bill',
+    'Bill History',
+    'Customers',
+    'Reports',
+    'Settings',
   ];
 
   const renderSidebarContent = () => (
@@ -5108,8 +5231,8 @@ export default function App() {
                   color: active ? '#FFFFFF' : '#A1A1AA',
                   border: 'none',
                   borderRadius: '8px',
-                  padding: '9px 12px',
-                  fontSize: '12px',
+                  padding: '10px 12px',
+                  fontSize: isMobileView ? '14px' : '16px',
                   fontWeight: active ? 600 : 500,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
@@ -5270,7 +5393,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  setActiveNav('Subscription');
+                  setActiveNav('Settings');
                   setScreen('dashboard');
                 }}
                 style={{
@@ -6621,7 +6744,7 @@ export default function App() {
                 backgroundColor: '#ffffff',
                 borderBottom: '1px solid #e2e8f0',
                 padding: isMobileView
-                  ? '10px 12px'
+                  ? '12px 16px'
                   : isTabletView
                   ? '12px 16px'
                   : '12px 22px',
@@ -6722,27 +6845,29 @@ export default function App() {
                   flexShrink: 0,
                 }}
               >
-                <button
-                  type="button"
-                  aria-label="Export"
-                  onClick={() => {
-                    setSuperAdminMode(false);
-                    setActiveNav('POS Bill');
-                    setBillingSubView('export-local');
-                  }}
-                  style={{
-                    backgroundColor: '#ffffff',
-                    color: '#334155',
-                    border: '1px solid #cbd5e1',
-                    borderRadius: '8px',
-                    padding: isMobileView ? '5px 8px' : '5px 9px',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {isMobileView ? '↓' : 'Export'}
-                </button>
+                {!isMobileView && (
+                  <button
+                    type="button"
+                    aria-label="Export"
+                    onClick={() => {
+                      setSuperAdminMode(false);
+                      setActiveNav('New Bill');
+                      setBillingSubView('export-local');
+                    }}
+                    style={{
+                      backgroundColor: '#ffffff',
+                      color: '#334155',
+                      border: '1px solid #cbd5e1',
+                      borderRadius: '8px',
+                      padding: '5px 9px',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Export
+                  </button>
+                )}
 
                 <button
                   type="button"
@@ -6771,8 +6896,8 @@ export default function App() {
                     color: '#ffffff',
                     border: 'none',
                     borderRadius: '8px',
-                    padding: '6px 12px',
-                    fontSize: '11px',
+                    padding: isMobileView ? '10px 14px' : '11px 16px',
+                    fontSize: isMobileView ? '14px' : '16px',
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
@@ -6785,9 +6910,7 @@ export default function App() {
             <main
               style={{
                 padding: isMobileView
-                  ? activeNav === 'POS Bill' && billingSubView === 'pos'
-                    ? '12px 12px 256px'
-                    : '14px 14px 96px'
+                  ? '12px 12px 144px'
                   : isTabletView
                   ? '16px'
                   : '20px 22px',
@@ -6844,43 +6967,78 @@ export default function App() {
                   }
                   onExitSuperAdmin={() => setSuperAdminMode(false)}
                 />
-              ) : activeNav === 'Category' ? (
-                <CategoryManagementSection
-                  categories={categories}
-                  products={products}
-                  restaurantName={activeRestaurantName}
-                  city={displayCity}
-                  kadaiPrefix={kadaiPrefix}
-                  isTabletView={isTabletView}
-                  onAddCategory={handleAddCategory}
-                  onSaveEditedCategory={handleSaveEditedCategory}
-                  onConfirmMoveAndDeleteCategory={
-                    handleConfirmMoveAndDeleteCategory
-                  }
-                  onResetDemo={handleResetDemoCategories}
+              ) : activeNav === 'Dashboard' ? (
+                <DashboardView
+                  bills={posBills}
+                  products={posProducts}
+                  customers={posCustomers}
+                  language={posSettings.language}
+                  isDark={posSettings.theme === 'dark'}
+                  isMobile={isMobileView}
+                  onNavigate={(tab) => setActiveNav(tab)}
                 />
-              ) : activeNav === 'Order History' ? (
-                <OrderHistoryView
-                  transactions={transactions}
-                  kadaiPrefix={kadaiPrefix}
-                  onSelectOrderInvoice={handleOpenInvoice}
-                  onGoToPos={() => {
-                    setBillingSubView('pos');
-                    setActiveNav('POS Bill');
+              ) : activeNav === 'New Bill' ? (
+                <NewBillView
+                  products={posProducts}
+                  customers={posCustomers}
+                  cart={posCart}
+                  billNumber={currentBillNumber}
+                  settings={posSettings}
+                  language={posSettings.language}
+                  isDark={posSettings.theme === 'dark'}
+                  isMobile={isMobileView}
+                  selectedCustomerId={selectedCustomerId}
+                  onSelectCustomer={setSelectedCustomerId}
+                  onQuickAddCustomer={handlePosQuickAddCustomer}
+                  onAddToCart={handlePosAddToCart}
+                  onUpdateQty={handlePosUpdateQty}
+                  onClearCart={() => setPosCart([])}
+                  onSaveBill={handlePosSaveBill}
+                  onPrintReceipt={handlePosPrintReceipt}
+                />
+              ) : activeNav === 'Bill History' ? (
+                <BillHistoryView
+                  bills={posBills}
+                  language={posSettings.language}
+                  isDark={posSettings.theme === 'dark'}
+                  isMobile={isMobileView}
+                  onReprintBill={(bill) => setReceiptModalBill(bill)}
+                  onDownloadPdf={(bill) => {
+                    setReceiptModalBill(bill);
                   }}
                 />
-              ) : activeNav === 'Sale Report' ? (
-                <SalesReportsAndOfflineView
-                  transactions={transactions}
-                  kadaiPrefix={kadaiPrefix}
+              ) : activeNav === 'Customers' ? (
+                <CustomersView
+                  customers={posCustomers}
+                  language={posSettings.language}
+                  isDark={posSettings.theme === 'dark'}
+                  isMobile={isMobileView}
+                  onSaveCustomer={handlePosSaveCustomer}
                 />
-              ) : activeNav === 'Subscription' ? (
-                <SubscriptionAndPricingView
-                  currentPlan={currentPlan}
-                  trialDaysLeft={trialDaysLeft}
-                  onSelectPlan={handleSelectPlan}
+              ) : activeNav === 'Reports' ? (
+                <ReportsView
+                  bills={posBills}
+                  language={posSettings.language}
+                  isDark={posSettings.theme === 'dark'}
+                  isMobile={isMobileView}
                 />
-              ) : activeNav === 'Menu' ? (
+              ) : activeNav === 'Settings' ? (
+                <SettingsView
+                  settings={posSettings}
+                  products={posProducts}
+                  staff={posStaff}
+                  language={posSettings.language}
+                  isDark={posSettings.theme === 'dark'}
+                  isMobile={isMobileView}
+                  onUpdateSettings={(patch) =>
+                    setPosSettings((prev) => ({ ...prev, ...patch }))
+                  }
+                  onSaveProduct={handlePosSaveProduct}
+                  onDeleteProduct={handlePosDeleteProduct}
+                  onSaveStaff={handlePosSaveStaff}
+                  onDeleteStaff={handlePosDeleteStaff}
+                />
+              ) : false ? (
                 <div
                   style={{
                     display: 'flex',
@@ -7138,7 +7296,7 @@ export default function App() {
                                       onClick={() => {
                                         addToCart(p);
                                         setBillingSubView('pos');
-                                        setActiveNav('POS Bill');
+                                        setActiveNav('New Bill');
                                       }}
                                       style={{
                                         background: 'transparent',
@@ -7177,12 +7335,12 @@ export default function App() {
                       onDeleteProduct={handleDeleteProduct}
                       onCancel={() => {
                         setBillingSubView('pos');
-                        setActiveNav('POS Bill');
+                        setActiveNav('New Bill');
                       }}
                     />
                   )}
                 </div>
-              ) : activeNav === 'POS Bill' ? (
+              ) : activeNav === 'New Bill' ? (
                 billingSubView === 'export-local' ? (
                   <ExportLocalDataView
                     transactions={transactions}
@@ -7208,7 +7366,7 @@ export default function App() {
                     restaurantName={activeRestaurantName}
                     city={displayCity}
                     isTabletView={isTabletView}
-                    onBackToHistory={() => setActiveNav('Order History')}
+                    onBackToHistory={() => setActiveNav('Bill History')}
                   />
                 ) : products.length === 0 ? (
                   <div
@@ -7364,12 +7522,12 @@ export default function App() {
                             style={{
                               width: '100%',
                               boxSizing: 'border-box',
-                              padding: '8px 12px',
-                              borderRadius: '8px',
+                              padding: '10px 16px',
+                              borderRadius: '9999px',
                               border: '1px solid #E4E4E7',
                               backgroundColor: '#F4F4F5',
                               color: '#18181B',
-                              fontSize: '12px',
+                              fontSize: '14px',
                             }}
                           />
                           <div
@@ -7393,8 +7551,8 @@ export default function App() {
                                     }
                                     style={{
                                       flexShrink: 0,
-                                      padding: '5px 12px',
-                                      borderRadius: '999px',
+                                      padding: '6px 16px',
+                                      borderRadius: '9999px',
                                       border: active
                                         ? '1px solid #0D9488'
                                         : '1px solid #E4E4E7',
@@ -7402,8 +7560,8 @@ export default function App() {
                                         ? '#0D9488'
                                         : '#FFFFFF',
                                       color: active ? '#FFFFFF' : '#71717A',
-                                      fontSize: '11px',
-                                      fontWeight: 600,
+                                      fontSize: '12px',
+                                      fontWeight: active ? 600 : 500,
                                       cursor: 'pointer',
                                       whiteSpace: 'nowrap',
                                     }}
@@ -7423,7 +7581,7 @@ export default function App() {
                           gridTemplateColumns: isMobileView
                             ? 'repeat(2, minmax(0, 1fr))'
                             : 'repeat(auto-fill, minmax(150px, 1fr))',
-                          gap: '10px',
+                          gap: isMobileView ? '12px' : '10px',
                           minWidth: 0,
                         }}
                       >
@@ -7441,9 +7599,12 @@ export default function App() {
                             })
                           : products
                         ).map((prod) => {
+                          const cartItem = cart.find(
+                            (c) => c.product.id === prod.id
+                          );
+                          const itemQty = cartItem?.qty || 0;
                           const isSelectedInCart =
-                            isMobileView &&
-                            cart.some((c) => c.product.id === prod.id);
+                            isMobileView && itemQty > 0;
                           return (
                           <div
                             key={prod.id}
@@ -7467,12 +7628,16 @@ export default function App() {
                               e.currentTarget.style.boxShadow = 'none';
                             }}
                             style={{
+                              position: 'relative',
                               border: isSelectedInCart
                                 ? '2px solid #0D9488'
                                 : '1px solid #E4E4E7',
-                              borderRadius: '10px',
+                              borderRadius: isMobileView ? '16px' : '10px',
                               padding: '12px',
                               backgroundColor: '#FFFFFF',
+                              boxShadow: isMobileView
+                                ? '0 1px 2px 0 rgba(0, 0, 0, 0.05)'
+                                : 'none',
                               display: 'flex',
                               flexDirection: 'column',
                               justifyContent: 'space-between',
@@ -7484,11 +7649,33 @@ export default function App() {
                                 'border-color 150ms ease, box-shadow 150ms ease',
                             }}
                           >
-                            <div style={{ minWidth: 0 }}>
+                            {isSelectedInCart && (
+                              <span
+                                aria-label="Added to bill"
+                                style={{
+                                  position: 'absolute',
+                                  top: '8px',
+                                  right: '8px',
+                                  width: '20px',
+                                  height: '20px',
+                                  borderRadius: '9999px',
+                                  backgroundColor: '#0D9488',
+                                  color: '#FFFFFF',
+                                  fontSize: '11px',
+                                  fontWeight: 700,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              >
+                                ✓
+                              </span>
+                            )}
+                            <div style={{ minWidth: 0, paddingRight: isSelectedInCart ? '22px' : 0 }}>
                               <div
                                 style={{
-                                  fontSize: '10px',
-                                  fontWeight: 600,
+                                  fontSize: isMobileView ? '12px' : '14px',
+                                  fontWeight: 500,
                                   color: '#71717A',
                                 }}
                               >
@@ -7497,10 +7684,15 @@ export default function App() {
                               <div
                                 className="font-heading"
                                 style={{
-                                  fontSize: '13px',
+                                  fontSize: isMobileView ? '16px' : '18px',
                                   fontWeight: 700,
+                                  lineHeight: 1.375,
                                   color: '#18181B',
                                   marginTop: '2px',
+                                  display: '-webkit-box',
+                                  WebkitLineClamp: 2,
+                                  WebkitBoxOrient: 'vertical',
+                                  overflow: 'hidden',
                                   overflowWrap: 'anywhere',
                                 }}
                               >
@@ -7519,14 +7711,81 @@ export default function App() {
                               <span
                                 className="tabular-nums"
                                 style={{
-                                  fontSize: '13px',
-                                  fontWeight: 700,
+                                  fontSize: isMobileView ? '16px' : '18px',
+                                  fontWeight: 800,
                                   color: '#0D9488',
+                                  fontVariantNumeric: 'tabular-nums',
                                   whiteSpace: 'nowrap',
                                 }}
                               >
                                 ₹{prod.price.toFixed(2)}
                               </span>
+                              {isSelectedInCart && (
+                                <div
+                                  onClick={(e) => e.stopPropagation()}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '6px',
+                                    backgroundColor: '#F4F4F5',
+                                    borderRadius: '9999px',
+                                    padding: '2px 6px',
+                                  }}
+                                >
+                                  <button
+                                    type="button"
+                                    aria-label={`Decrease ${prod.name}`}
+                                    onClick={() =>
+                                      setCart((prev) =>
+                                        prev
+                                          .map((c) =>
+                                            c.product.id === prod.id
+                                              ? { ...c, qty: c.qty - 1 }
+                                              : c
+                                          )
+                                          .filter((c) => c.qty > 0)
+                                      )
+                                    }
+                                    style={{
+                                      border: 'none',
+                                      background: 'transparent',
+                                      color: '#18181B',
+                                      fontWeight: 700,
+                                      fontSize: '12px',
+                                      cursor: 'pointer',
+                                      padding: '0 3px',
+                                    }}
+                                  >
+                                    −
+                                  </button>
+                                  <span
+                                    className="tabular-nums"
+                                    style={{
+                                      fontSize: '11px',
+                                      fontWeight: 700,
+                                      color: '#0D9488',
+                                    }}
+                                  >
+                                    {itemQty}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    aria-label={`Increase ${prod.name}`}
+                                    onClick={() => addToCart(prod)}
+                                    style={{
+                                      border: 'none',
+                                      background: 'transparent',
+                                      color: '#18181B',
+                                      fontWeight: 700,
+                                      fontSize: '12px',
+                                      cursor: 'pointer',
+                                      padding: '0 3px',
+                                    }}
+                                  >
+                                    +
+                                  </button>
+                                </div>
+                              )}
                             </div>
                           </div>
                           );
@@ -7589,7 +7848,9 @@ export default function App() {
                                 justifyContent: 'space-between',
                                 alignItems: 'flex-start',
                                 gap: '10px',
-                                fontSize: '12px',
+                                fontSize: isMobileView ? '14px' : '16px',
+                                fontWeight: 600,
+                                color: '#18181B',
                                 paddingBottom: '6px',
                                 borderBottom: '1px solid #f1f5f9',
                               }}
@@ -7600,10 +7861,10 @@ export default function App() {
                                   overflowWrap: 'anywhere',
                                 }}
                               >
-                                {c.qty}x {c.product.name}
+                                <span style={{ fontVariantNumeric: 'tabular-nums' }}>{c.qty}x</span> {c.product.name}
                               </span>
                               <strong
-                                style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
+                                style={{ whiteSpace: 'nowrap', flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}
                               >
                                 ₹{(c.qty * c.product.price).toFixed(2)}
                               </strong>
@@ -7637,14 +7898,15 @@ export default function App() {
                             display: 'flex',
                             justifyContent: 'space-between',
                             gap: '10px',
-                            fontWeight: 700,
-                            fontSize: '14px',
-                            color: '#0f172a',
+                            color: '#18181B',
                             marginTop: '6px',
+                            fontSize: isMobileView ? '20px' : '24px',
+                            fontWeight: 800,
+                            fontVariantNumeric: 'tabular-nums',
                           }}
                         >
                           <span>Grand total</span>
-                          <span style={{ whiteSpace: 'nowrap' }}>
+                          <span style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                             ₹{cartTotal.toFixed(2)}
                           </span>
                         </div>
@@ -7663,11 +7925,11 @@ export default function App() {
                           disabled={cart.length === 0}
                           style={{
                             backgroundColor: '#ffffff',
-                            color: cart.length === 0 ? '#94a3b8' : '#0f172a',
+                            color: cart.length === 0 ? '#94a3b8' : '#18181B',
                             border: '1px solid #cbd5e1',
                             borderRadius: '8px',
-                            padding: '8px 10px',
-                            fontSize: '12px',
+                            padding: '11px 12px',
+                            fontSize: isMobileView ? '14px' : '15px',
                             fontWeight: 600,
                             cursor:
                               cart.length === 0 ? 'not-allowed' : 'pointer',
@@ -7683,11 +7945,11 @@ export default function App() {
                           disabled={cart.length === 0}
                           style={{
                             backgroundColor: '#ffffff',
-                            color: cart.length === 0 ? '#94a3b8' : '#0f172a',
+                            color: cart.length === 0 ? '#94a3b8' : '#18181B',
                             border: '1px solid #cbd5e1',
                             borderRadius: '8px',
-                            padding: '8px 10px',
-                            fontSize: '12px',
+                            padding: '11px 12px',
+                            fontSize: isMobileView ? '14px' : '15px',
                             fontWeight: 600,
                             cursor:
                               cart.length === 0 ? 'not-allowed' : 'pointer',
@@ -7755,12 +8017,12 @@ export default function App() {
                             style={{
                               width: '100%',
                               boxSizing: 'border-box',
-                              padding: '6px 10px',
+                              padding: '8px 12px',
                               borderRadius: '6px',
                               border: '1px solid #E4E4E7',
                               backgroundColor: '#FFFFFF',
                               color: '#18181B',
-                              fontSize: '12px',
+                              fontSize: isMobileView ? '14px' : '16px',
                               fontWeight: 500,
                             }}
                           />
@@ -7787,8 +8049,8 @@ export default function App() {
                           color: '#FFFFFF',
                           border: 'none',
                           borderRadius: '8px',
-                          padding: '10px 12px',
-                          fontSize: '12px',
+                          padding: '12px 16px',
+                          fontSize: isMobileView ? '14px' : '16px',
                           fontWeight: 600,
                           cursor: cart.length === 0 ? 'not-allowed' : 'pointer',
                           transition: 'background-color 150ms ease',
@@ -8122,7 +8384,7 @@ export default function App() {
                               onClick={() => {
                                 setProductFormMode('edit');
                                 setEditingProduct(prod);
-                                setActiveNav('Menu');
+                                setActiveNav('Settings');
                               }}
                               style={{
                                 width: '100%',
@@ -8412,7 +8674,7 @@ export default function App() {
                     gap: '6px',
                   }}
                 >
-                  {(['Category', 'Sale Report', 'Subscription'] as NavTab[]).map(
+                  {(['Customers', 'Reports', 'Settings'] as NavTab[]).map(
                     (item) => {
                       const active = !superAdminMode && activeNav === item;
                       return (
@@ -8466,7 +8728,7 @@ export default function App() {
             )}
 
             {isMobileView &&
-              activeNav === 'POS Bill' &&
+              activeNav === 'New Bill' &&
               billingSubView === 'pos' && (
                 <div
                   style={{
@@ -8730,25 +8992,27 @@ export default function App() {
                 aria-label="Mobile Bottom Navigation"
                 style={{
                   position: 'fixed',
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
+                  bottom: '12px',
+                  left: '12px',
+                  right: '12px',
                   zIndex: 50,
                   backgroundColor: '#18181B',
-                  borderTop: '1px solid #27272A',
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-                  height: '64px',
-                  padding: '4px 6px',
+                  borderRadius: '9999px',
+                  padding: '8px 12px',
+                  boxShadow:
+                    '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
                   boxSizing: 'border-box',
                 }}
               >
                 {(
                   [
-                    { label: 'POS Bill', tab: 'POS Bill', icon: '🧾' },
-                    { label: 'Menu', tab: 'Menu', icon: '🍽️' },
+                    { label: 'New Bill', tab: 'New Bill', icon: '🧾' },
+                    { label: 'Settings', tab: 'Settings', icon: '🍽️' },
                     { label: 'Dashboard', tab: 'Dashboard', icon: '📊' },
-                    { label: 'History', tab: 'Order History', icon: '🕒' },
+                    { label: 'History', tab: 'Bill History', icon: '🕒' },
                   ] as { label: string; tab: NavTab; icon: string }[]
                 ).map((entry) => {
                   const active = !superAdminMode && activeNav === entry.tab;
@@ -8761,24 +9025,24 @@ export default function App() {
                         handleNavSelect(entry.tab);
                       }}
                       style={{
-                        backgroundColor: 'transparent',
+                        backgroundColor: active ? '#0D9488' : 'transparent',
                         border: 'none',
-                        color: active ? '#0D9488' : '#A1A1AA',
-                        fontSize: '11px',
-                        fontWeight: active ? 700 : 500,
+                        borderRadius: '9999px',
+                        color: active ? '#FFFFFF' : '#A1A1AA',
+                        fontSize: '12px',
+                        fontWeight: active ? 600 : 500,
                         display: 'flex',
-                        flexDirection: 'column',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        gap: '2px',
+                        gap: '6px',
                         cursor: 'pointer',
-                        padding: '4px 2px',
+                        padding: active ? '8px 14px' : '8px 10px',
                       }}
                     >
                       <span style={{ fontSize: '15px', lineHeight: 1 }}>
                         {entry.icon}
                       </span>
-                      <span>{entry.label}</span>
+                      {active && <span>{entry.label}</span>}
                     </button>
                   );
                 })}
@@ -8786,34 +9050,61 @@ export default function App() {
                   type="button"
                   onClick={() => setMobileMoreOpen((prev) => !prev)}
                   style={{
-                    backgroundColor: 'transparent',
+                    backgroundColor:
+                      mobileMoreOpen ||
+                      (!superAdminMode &&
+                        (activeNav === 'Customers' ||
+                          activeNav === 'Reports' ||
+                          activeNav === 'Settings'))
+                        ? '#0D9488'
+                        : 'transparent',
                     border: 'none',
+                    borderRadius: '9999px',
                     color:
                       mobileMoreOpen ||
                       (!superAdminMode &&
-                        (activeNav === 'Category' ||
-                          activeNav === 'Sale Report' ||
-                          activeNav === 'Subscription'))
-                        ? '#0D9488'
+                        (activeNav === 'Customers' ||
+                          activeNav === 'Reports' ||
+                          activeNav === 'Settings'))
+                        ? '#FFFFFF'
                         : '#A1A1AA',
-                    fontSize: '11px',
-                    fontWeight: mobileMoreOpen ? 700 : 500,
+                    fontSize: '12px',
+                    fontWeight: mobileMoreOpen ? 600 : 500,
                     display: 'flex',
-                    flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '2px',
+                    gap: '6px',
                     cursor: 'pointer',
-                    padding: '4px 2px',
+                    padding:
+                      mobileMoreOpen ||
+                      (!superAdminMode &&
+                        (activeNav === 'Customers' ||
+                          activeNav === 'Reports' ||
+                          activeNav === 'Settings'))
+                        ? '8px 14px'
+                        : '8px 10px',
                   }}
                 >
                   <span style={{ fontSize: '15px', lineHeight: 1 }}>⋯</span>
-                  <span>More</span>
+                  {(mobileMoreOpen ||
+                    (!superAdminMode &&
+                      (activeNav === 'Customers' ||
+                        activeNav === 'Reports' ||
+                        activeNav === 'Settings'))) && (
+                    <span>More</span>
+                  )}
                 </button>
               </nav>
             )}
           </div>
         </div>
+      )}
+      {receiptModalBill && (
+        <ReceiptPreviewModal
+          bill={receiptModalBill}
+          settings={posSettings}
+          onClose={() => setReceiptModalBill(null)}
+        />
       )}
     </div>
   );
