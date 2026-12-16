@@ -1,13 +1,29 @@
 import React, { useState, useMemo, useEffect } from 'react';
-
-type NavTab =
-  | 'POS Bill'
-  | 'Menu'
-  | 'Category'
-  | 'Dashboard'
-  | 'Order History'
-  | 'Sale Report'
-  | 'Subscription';
+import type {
+  Bill,
+  BusinessSettings,
+  CartItem as PosCartItem,
+  Customer,
+  NavTab,
+  Product,
+  StaffMember,
+} from './types';
+import {
+  DEFAULT_CUSTOMERS,
+  DEFAULT_PRODUCTS,
+  DEFAULT_SETTINGS,
+  DEFAULT_STAFF,
+  STORAGE_KEYS,
+  loadFromStorage,
+  saveToStorage,
+} from './storage';
+import { DashboardView } from './components/DashboardView';
+import { NewBillView } from './components/NewBillView';
+import { BillHistoryView } from './components/BillHistoryView';
+import { CustomersView } from './components/CustomersView';
+import { ReportsView } from './components/ReportsView';
+import { SettingsView } from './components/SettingsView';
+import { ReceiptPreviewModal } from './components/ReceiptPreviewModal';
 
 type AuthSubView =
   | 'login'
@@ -4417,7 +4433,203 @@ export default function App() {
     savedRestaurant?.cuisine || ''
   );
 
-  const [activeNav, setActiveNav] = useState<NavTab>('POS Bill');
+  const [activeNav, setActiveNav] = useState<NavTab>('New Bill');
+
+  // POS Module State (persisted in localStorage)
+  const [posProducts, setPosProducts] = useState<Product[]>(() =>
+    loadFromStorage<Product[]>(STORAGE_KEYS.products, DEFAULT_PRODUCTS)
+  );
+  const [posCustomers, setPosCustomers] = useState<Customer[]>(() =>
+    loadFromStorage<Customer[]>(STORAGE_KEYS.customers, DEFAULT_CUSTOMERS)
+  );
+  const [posStaff, setPosStaff] = useState<StaffMember[]>(() =>
+    loadFromStorage<StaffMember[]>(STORAGE_KEYS.staff, DEFAULT_STAFF)
+  );
+  const [posSettings, setPosSettings] = useState<BusinessSettings>(() =>
+    loadFromStorage<BusinessSettings>(STORAGE_KEYS.settings, DEFAULT_SETTINGS)
+  );
+  const [posBills, setPosBills] = useState<Bill[]>(() =>
+    loadFromStorage<Bill[]>(STORAGE_KEYS.bills, [])
+  );
+  const [posCart, setPosCart] = useState<PosCartItem[]>([]);
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string>('');
+  const [receiptModalBill, setReceiptModalBill] = useState<Bill | null>(null);
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.products, posProducts);
+  }, [posProducts]);
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.customers, posCustomers);
+  }, [posCustomers]);
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.staff, posStaff);
+  }, [posStaff]);
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.settings, posSettings);
+  }, [posSettings]);
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.bills, posBills);
+  }, [posBills]);
+
+  const currentBillNumber = useMemo(() => {
+    const num = posSettings.autoNumbering
+      ? posSettings.nextBillNumber
+      : posBills.length + 1;
+    return `${posSettings.billPrefix}${String(num).padStart(4, '0')}`;
+  }, [posSettings.autoNumbering, posSettings.nextBillNumber, posSettings.billPrefix, posBills.length]);
+
+  const handlePosAddToCart = (product: Product) => {
+    setPosCart((prev) => {
+      const existing = prev.find((item) => item.product.id === product.id);
+      if (existing) {
+        return prev.map((item) =>
+          item.product.id === product.id
+            ? { ...item, qty: item.qty + 1 }
+            : item
+        );
+      }
+      return [...prev, { product, qty: 1 }];
+    });
+  };
+
+  const handlePosUpdateQty = (productId: string, delta: number) => {
+    setPosCart((prev) =>
+      prev
+        .map((item) =>
+          item.product.id === productId
+            ? { ...item, qty: item.qty + delta }
+            : item
+        )
+        .filter((item) => item.qty > 0)
+    );
+  };
+
+  const handlePosQuickAddCustomer = (name: string, phone: string): Customer => {
+    const newCust: Customer = {
+      id: `cust-${Date.now()}`,
+      name,
+      phone,
+      visits: 0,
+      totalSpent: 0,
+    };
+    setPosCustomers((prev) => [newCust, ...prev]);
+    return newCust;
+  };
+
+  const buildCurrentBill = (): Bill => {
+    const subtotal = posCart.reduce(
+      (sum, item) => sum + item.product.price * item.qty,
+      0
+    );
+    const customer = posCustomers.find((c) => c.id === selectedCustomerId);
+    return {
+      id: `bill-${Date.now()}`,
+      billNumber: currentBillNumber,
+      createdAt: new Date().toISOString(),
+      customerId: customer?.id,
+      customerName: customer?.name,
+      customerPhone: customer?.phone,
+      items: posCart.map((item) => ({
+        productId: item.product.id,
+        name: item.product.name,
+        category: item.product.category,
+        unitPrice: item.product.price,
+        qty: item.qty,
+        lineTotal: item.product.price * item.qty,
+      })),
+      subtotal,
+      grandTotal: subtotal,
+    };
+  };
+
+  const handlePosSaveBill = () => {
+    if (posCart.length === 0) return;
+    const bill = buildCurrentBill();
+    setPosBills((prev) => [bill, ...prev]);
+    if (bill.customerId) {
+      setPosCustomers((prev) =>
+        prev.map((c) =>
+          c.id === bill.customerId
+            ? {
+                ...c,
+                visits: c.visits + 1,
+                totalSpent: c.totalSpent + bill.grandTotal,
+              }
+            : c
+        )
+      );
+    }
+    if (posSettings.autoNumbering) {
+      setPosSettings((prev) => ({
+        ...prev,
+        nextBillNumber: prev.nextBillNumber + 1,
+      }));
+    }
+    setPosCart([]);
+    setSelectedCustomerId('');
+  };
+
+  const handlePosPrintReceipt = () => {
+    if (posCart.length === 0) return;
+    const bill = buildCurrentBill();
+    setReceiptModalBill(bill);
+  };
+
+  const handlePosSaveProduct = (
+    product: Omit<Product, 'id'>,
+    editId?: string
+  ) => {
+    if (editId) {
+      setPosProducts((prev) =>
+        prev.map((p) => (p.id === editId ? { ...product, id: editId } : p))
+      );
+    } else {
+      setPosProducts((prev) => [
+        ...prev,
+        { ...product, id: `prod-${Date.now()}` },
+      ]);
+    }
+  };
+
+  const handlePosDeleteProduct = (id: string) => {
+    setPosProducts((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  const handlePosSaveCustomer = (
+    customer: Omit<Customer, 'id' | 'visits' | 'totalSpent'>,
+    editId?: string
+  ) => {
+    if (editId) {
+      setPosCustomers((prev) =>
+        prev.map((c) => (c.id === editId ? { ...c, ...customer } : c))
+      );
+    } else {
+      setPosCustomers((prev) => [
+        { ...customer, id: `cust-${Date.now()}`, visits: 0, totalSpent: 0 },
+        ...prev,
+      ]);
+    }
+  };
+
+  const handlePosSaveStaff = (
+    member: Omit<StaffMember, 'id'>,
+    editId?: string
+  ) => {
+    if (editId) {
+      setPosStaff((prev) =>
+        prev.map((s) => (s.id === editId ? { ...member, id: editId } : s))
+      );
+    } else {
+      setPosStaff((prev) => [
+        ...prev,
+        { ...member, id: `staff-${Date.now()}` },
+      ]);
+    }
+  };
+
+  const handlePosDeleteStaff = (id: string) => {
+    setPosStaff((prev) => prev.filter((s) => s.id !== id));
+  };
   const [billingSubView, setBillingSubView] = useState<BillingSubView>('pos');
   const [selectedPaymentMethod] =
     useState<PaymentMethod>('Cash');
@@ -4510,7 +4722,7 @@ export default function App() {
     setLoginStatus('');
     setRegisterStatus('');
     setSuperAdminMode(false);
-    setActiveNav('POS Bill');
+    setActiveNav('New Bill');
     setBillingSubView('pos');
     setScreen('dashboard');
   };
@@ -4555,6 +4767,16 @@ export default function App() {
     setCategories(INITIAL_CATEGORIES);
   };
 
+  void CategoryManagementSection;
+  void OrderHistoryView;
+  void SalesReportsAndOfflineView;
+  void SubscriptionAndPricingView;
+  void handleSelectPlan;
+  void handleAddCategory;
+  void handleSaveEditedCategory;
+  void handleConfirmMoveAndDeleteCategory;
+  void handleResetDemoCategories;
+
   const openAddProduct = () => {
     setMobileMenuOpen(false);
     setSuperAdminMode(false);
@@ -4570,14 +4792,14 @@ export default function App() {
       availableForBilling: true,
       ordersLabel: '0 orders',
     });
-    setActiveNav('Menu');
+    setActiveNav('Settings');
   };
 
   const handleNavSelect = (item: NavTab) => {
     setMobileMenuOpen(false);
     setSuperAdminMode(false);
     setProductBanner('');
-    if (item === 'Menu') {
+    if (item === 'Settings') {
       setMenuTableMode(false);
       setProductFormMode('add');
       setEditingProduct({
@@ -4590,7 +4812,7 @@ export default function App() {
         ordersLabel: '0 orders',
       });
     }
-    if (item === 'POS Bill') {
+    if (item === 'New Bill') {
       setBillingSubView('pos');
     }
     setActiveNav(item);
@@ -4622,7 +4844,7 @@ export default function App() {
         : `Updated "${saved.name}" (₹${saved.price.toFixed(2)}) in local data.`
     );
     setBillingSubView('pos');
-    setActiveNav('POS Bill');
+    setActiveNav('New Bill');
   };
 
   const handleDeleteProduct = (id: string) => {
@@ -4634,7 +4856,7 @@ export default function App() {
     }
     setProductBanner('Product removed from local menu list.');
     setBillingSubView('pos');
-    setActiveNav('POS Bill');
+    setActiveNav('New Bill');
   };
 
   const addToCart = (prod: MenuProduct) => {
@@ -4740,7 +4962,7 @@ export default function App() {
     setSuperAdminMode(false);
     setActiveInvoiceOrder(txn);
     setBillingSubView('invoice-detail');
-    setActiveNav('POS Bill');
+    setActiveNav('New Bill');
   };
 
   const handleLoginSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -4822,7 +5044,7 @@ export default function App() {
     setMobileMenuOpen(false);
     setSuperAdminMode(false);
     setBillingSubView('pos');
-    setActiveNav('POS Bill');
+    setActiveNav('New Bill');
   };
 
   const togglePaymentStatus = (orderNum: number) => {
@@ -4861,23 +5083,19 @@ export default function App() {
 
   const headerSubtitle = useMemo(() => {
     if (superAdminMode) return 'Super Admin & Lifecycle';
-    if (activeNav === 'Menu') {
+    if (activeNav === 'Settings') {
       return menuTableMode
         ? 'Product Management • Table View'
         : 'Add/Edit Product • Menu';
     }
-    if (activeNav === 'Category') {
+    if (activeNav === 'Customers') {
       return isTabletView
         ? 'Category Management • Tablet'
         : 'Category Management';
     }
-    if (activeNav === 'Order History') return 'Order History';
-    if (activeNav === 'Sale Report') return 'Sales Reports & Local Workspace';
-    if (activeNav === 'Subscription')
-      return currentPlan === 'Free Trial'
-        ? `1 Month Free Trial · ${trialDaysLeft} days left`
-        : `Subscription & ${currentPlan} Plan`;
-    if (activeNav === 'POS Bill') {
+    if (activeNav === 'Bill History') return 'Bill History';
+    if (activeNav === 'Reports') return 'Sales Reports & Local Workspace';
+    if (activeNav === 'New Bill') {
       if (billingSubView === 'payment-success') {
         if (latestCompletedOrder?.paymentMethod === 'UPI')
           return 'Payment Success • UPI';
@@ -4887,7 +5105,7 @@ export default function App() {
       }
       if (billingSubView === 'invoice-detail') return 'Invoice & 80mm Receipt';
       if (billingSubView === 'export-local') return 'Export • Local Data';
-      return 'POS Bill';
+      return 'New Bill';
     }
     return isMobileView
       ? 'Dashboard • Mobile'
@@ -4913,13 +5131,12 @@ export default function App() {
   }, [authSubView]);
 
   const navItems: NavTab[] = [
-    'POS Bill',
-    'Menu',
-    'Category',
     'Dashboard',
-    'Order History',
-    'Sale Report',
-    'Subscription',
+    'New Bill',
+    'Bill History',
+    'Customers',
+    'Reports',
+    'Settings',
   ];
 
   const renderSidebarContent = () => (
@@ -5176,7 +5393,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  setActiveNav('Subscription');
+                  setActiveNav('Settings');
                   setScreen('dashboard');
                 }}
                 style={{
@@ -6634,7 +6851,7 @@ export default function App() {
                     aria-label="Export"
                     onClick={() => {
                       setSuperAdminMode(false);
-                      setActiveNav('POS Bill');
+                      setActiveNav('New Bill');
                       setBillingSubView('export-local');
                     }}
                     style={{
@@ -6750,43 +6967,78 @@ export default function App() {
                   }
                   onExitSuperAdmin={() => setSuperAdminMode(false)}
                 />
-              ) : activeNav === 'Category' ? (
-                <CategoryManagementSection
-                  categories={categories}
-                  products={products}
-                  restaurantName={activeRestaurantName}
-                  city={displayCity}
-                  kadaiPrefix={kadaiPrefix}
-                  isTabletView={isTabletView}
-                  onAddCategory={handleAddCategory}
-                  onSaveEditedCategory={handleSaveEditedCategory}
-                  onConfirmMoveAndDeleteCategory={
-                    handleConfirmMoveAndDeleteCategory
-                  }
-                  onResetDemo={handleResetDemoCategories}
+              ) : activeNav === 'Dashboard' ? (
+                <DashboardView
+                  bills={posBills}
+                  products={posProducts}
+                  customers={posCustomers}
+                  language={posSettings.language}
+                  isDark={posSettings.theme === 'dark'}
+                  isMobile={isMobileView}
+                  onNavigate={(tab) => setActiveNav(tab)}
                 />
-              ) : activeNav === 'Order History' ? (
-                <OrderHistoryView
-                  transactions={transactions}
-                  kadaiPrefix={kadaiPrefix}
-                  onSelectOrderInvoice={handleOpenInvoice}
-                  onGoToPos={() => {
-                    setBillingSubView('pos');
-                    setActiveNav('POS Bill');
+              ) : activeNav === 'New Bill' ? (
+                <NewBillView
+                  products={posProducts}
+                  customers={posCustomers}
+                  cart={posCart}
+                  billNumber={currentBillNumber}
+                  settings={posSettings}
+                  language={posSettings.language}
+                  isDark={posSettings.theme === 'dark'}
+                  isMobile={isMobileView}
+                  selectedCustomerId={selectedCustomerId}
+                  onSelectCustomer={setSelectedCustomerId}
+                  onQuickAddCustomer={handlePosQuickAddCustomer}
+                  onAddToCart={handlePosAddToCart}
+                  onUpdateQty={handlePosUpdateQty}
+                  onClearCart={() => setPosCart([])}
+                  onSaveBill={handlePosSaveBill}
+                  onPrintReceipt={handlePosPrintReceipt}
+                />
+              ) : activeNav === 'Bill History' ? (
+                <BillHistoryView
+                  bills={posBills}
+                  language={posSettings.language}
+                  isDark={posSettings.theme === 'dark'}
+                  isMobile={isMobileView}
+                  onReprintBill={(bill) => setReceiptModalBill(bill)}
+                  onDownloadPdf={(bill) => {
+                    setReceiptModalBill(bill);
                   }}
                 />
-              ) : activeNav === 'Sale Report' ? (
-                <SalesReportsAndOfflineView
-                  transactions={transactions}
-                  kadaiPrefix={kadaiPrefix}
+              ) : activeNav === 'Customers' ? (
+                <CustomersView
+                  customers={posCustomers}
+                  language={posSettings.language}
+                  isDark={posSettings.theme === 'dark'}
+                  isMobile={isMobileView}
+                  onSaveCustomer={handlePosSaveCustomer}
                 />
-              ) : activeNav === 'Subscription' ? (
-                <SubscriptionAndPricingView
-                  currentPlan={currentPlan}
-                  trialDaysLeft={trialDaysLeft}
-                  onSelectPlan={handleSelectPlan}
+              ) : activeNav === 'Reports' ? (
+                <ReportsView
+                  bills={posBills}
+                  language={posSettings.language}
+                  isDark={posSettings.theme === 'dark'}
+                  isMobile={isMobileView}
                 />
-              ) : activeNav === 'Menu' ? (
+              ) : activeNav === 'Settings' ? (
+                <SettingsView
+                  settings={posSettings}
+                  products={posProducts}
+                  staff={posStaff}
+                  language={posSettings.language}
+                  isDark={posSettings.theme === 'dark'}
+                  isMobile={isMobileView}
+                  onUpdateSettings={(patch) =>
+                    setPosSettings((prev) => ({ ...prev, ...patch }))
+                  }
+                  onSaveProduct={handlePosSaveProduct}
+                  onDeleteProduct={handlePosDeleteProduct}
+                  onSaveStaff={handlePosSaveStaff}
+                  onDeleteStaff={handlePosDeleteStaff}
+                />
+              ) : false ? (
                 <div
                   style={{
                     display: 'flex',
@@ -7044,7 +7296,7 @@ export default function App() {
                                       onClick={() => {
                                         addToCart(p);
                                         setBillingSubView('pos');
-                                        setActiveNav('POS Bill');
+                                        setActiveNav('New Bill');
                                       }}
                                       style={{
                                         background: 'transparent',
@@ -7083,12 +7335,12 @@ export default function App() {
                       onDeleteProduct={handleDeleteProduct}
                       onCancel={() => {
                         setBillingSubView('pos');
-                        setActiveNav('POS Bill');
+                        setActiveNav('New Bill');
                       }}
                     />
                   )}
                 </div>
-              ) : activeNav === 'POS Bill' ? (
+              ) : activeNav === 'New Bill' ? (
                 billingSubView === 'export-local' ? (
                   <ExportLocalDataView
                     transactions={transactions}
@@ -7114,7 +7366,7 @@ export default function App() {
                     restaurantName={activeRestaurantName}
                     city={displayCity}
                     isTabletView={isTabletView}
-                    onBackToHistory={() => setActiveNav('Order History')}
+                    onBackToHistory={() => setActiveNav('Bill History')}
                   />
                 ) : products.length === 0 ? (
                   <div
@@ -8132,7 +8384,7 @@ export default function App() {
                               onClick={() => {
                                 setProductFormMode('edit');
                                 setEditingProduct(prod);
-                                setActiveNav('Menu');
+                                setActiveNav('Settings');
                               }}
                               style={{
                                 width: '100%',
@@ -8422,7 +8674,7 @@ export default function App() {
                     gap: '6px',
                   }}
                 >
-                  {(['Category', 'Sale Report', 'Subscription'] as NavTab[]).map(
+                  {(['Customers', 'Reports', 'Settings'] as NavTab[]).map(
                     (item) => {
                       const active = !superAdminMode && activeNav === item;
                       return (
@@ -8476,7 +8728,7 @@ export default function App() {
             )}
 
             {isMobileView &&
-              activeNav === 'POS Bill' &&
+              activeNav === 'New Bill' &&
               billingSubView === 'pos' && (
                 <div
                   style={{
@@ -8757,10 +9009,10 @@ export default function App() {
               >
                 {(
                   [
-                    { label: 'POS Bill', tab: 'POS Bill', icon: '🧾' },
-                    { label: 'Menu', tab: 'Menu', icon: '🍽️' },
+                    { label: 'New Bill', tab: 'New Bill', icon: '🧾' },
+                    { label: 'Settings', tab: 'Settings', icon: '🍽️' },
                     { label: 'Dashboard', tab: 'Dashboard', icon: '📊' },
-                    { label: 'History', tab: 'Order History', icon: '🕒' },
+                    { label: 'History', tab: 'Bill History', icon: '🕒' },
                   ] as { label: string; tab: NavTab; icon: string }[]
                 ).map((entry) => {
                   const active = !superAdminMode && activeNav === entry.tab;
@@ -8801,9 +9053,9 @@ export default function App() {
                     backgroundColor:
                       mobileMoreOpen ||
                       (!superAdminMode &&
-                        (activeNav === 'Category' ||
-                          activeNav === 'Sale Report' ||
-                          activeNav === 'Subscription'))
+                        (activeNav === 'Customers' ||
+                          activeNav === 'Reports' ||
+                          activeNav === 'Settings'))
                         ? '#0D9488'
                         : 'transparent',
                     border: 'none',
@@ -8811,9 +9063,9 @@ export default function App() {
                     color:
                       mobileMoreOpen ||
                       (!superAdminMode &&
-                        (activeNav === 'Category' ||
-                          activeNav === 'Sale Report' ||
-                          activeNav === 'Subscription'))
+                        (activeNav === 'Customers' ||
+                          activeNav === 'Reports' ||
+                          activeNav === 'Settings'))
                         ? '#FFFFFF'
                         : '#A1A1AA',
                     fontSize: '12px',
@@ -8826,9 +9078,9 @@ export default function App() {
                     padding:
                       mobileMoreOpen ||
                       (!superAdminMode &&
-                        (activeNav === 'Category' ||
-                          activeNav === 'Sale Report' ||
-                          activeNav === 'Subscription'))
+                        (activeNav === 'Customers' ||
+                          activeNav === 'Reports' ||
+                          activeNav === 'Settings'))
                         ? '8px 14px'
                         : '8px 10px',
                   }}
@@ -8836,9 +9088,9 @@ export default function App() {
                   <span style={{ fontSize: '15px', lineHeight: 1 }}>⋯</span>
                   {(mobileMoreOpen ||
                     (!superAdminMode &&
-                      (activeNav === 'Category' ||
-                        activeNav === 'Sale Report' ||
-                        activeNav === 'Subscription'))) && (
+                      (activeNav === 'Customers' ||
+                        activeNav === 'Reports' ||
+                        activeNav === 'Settings'))) && (
                     <span>More</span>
                   )}
                 </button>
@@ -8846,6 +9098,13 @@ export default function App() {
             )}
           </div>
         </div>
+      )}
+      {receiptModalBill && (
+        <ReceiptPreviewModal
+          bill={receiptModalBill}
+          settings={posSettings}
+          onClose={() => setReceiptModalBill(null)}
+        />
       )}
     </div>
   );
