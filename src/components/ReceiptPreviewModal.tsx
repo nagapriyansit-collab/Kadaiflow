@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { Bill, BusinessSettings } from '../types';
 import { formatCurrency, formatDateTime } from '../storage';
 
@@ -14,6 +14,7 @@ export const ThermalReceiptCard: React.FC<ThermalReceiptCardProps> = ({
   return (
     <div
       id="thermal-receipt-print-area"
+      className="receipt-print"
       style={{
         width: settings.thermal80mm ? '302px' : '100%',
         maxWidth: '100%',
@@ -229,25 +230,177 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
   onClose,
   title = '80mm Thermal Receipt Preview',
 }) => {
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+
   if (!bill) return null;
 
   const handlePrint = () => {
-    window.print();
+    const area = document.getElementById('thermal-receipt-print-area');
+    if (!area) {
+      window.print();
+      return;
+    }
+
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    iframe.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow?.document;
+    if (!doc || !iframe.contentWindow) {
+      document.body.removeChild(iframe);
+      window.print();
+      return;
+    }
+
+    const paperWidth = settings.thermal80mm ? '80mm' : '100%';
+    doc.open();
+    doc.write(`<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>${bill.billNumber}</title>
+    <style>
+      @page {
+        size: ${paperWidth} auto;
+        margin: 0;
+      }
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: ${paperWidth};
+        background: #ffffff;
+        color: #18181b;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-center-wrap {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 0;
+        margin: 0;
+      }
+      #thermal-receipt-print-area {
+        width: 76mm !important;
+        max-width: 76mm !important;
+        margin: 0 auto !important;
+        padding: 4mm 2mm !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      img {
+        max-width: 56px;
+        height: auto;
+        display: block;
+        margin: 0 auto 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="print-center-wrap">${area.outerHTML}</div>
+  </body>
+</html>`);
+    doc.close();
+
+    const triggerPrint = () => {
+      try {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+      } finally {
+        setTimeout(() => {
+          if (iframe.parentNode) {
+            iframe.parentNode.removeChild(iframe);
+          }
+        }, 1200);
+      }
+    };
+
+    const imgs = Array.from(doc.images || []);
+    if (imgs.length === 0) {
+      setTimeout(triggerPrint, 80);
+    } else {
+      let loaded = 0;
+      const done = () => {
+        loaded += 1;
+        if (loaded >= imgs.length) triggerPrint();
+      };
+      imgs.forEach((img) => {
+        if (img.complete) done();
+        else {
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', done, { once: true });
+        }
+      });
+      setTimeout(triggerPrint, 800);
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    if (downloadingPdf) return;
+    setDownloadingPdf(true);
+    try {
+      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+        import('html2canvas'),
+        import('jspdf'),
+      ]);
+      const target = document.getElementById('thermal-receipt-print-area');
+      if (!target) {
+        handlePrint();
+        return;
+      }
+
+      const canvas = await html2canvas(target, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+      });
+
+      const imgData = canvas.toDataURL('image/png');
+      const pdfWidthMm = settings.thermal80mm ? 80 : 210;
+      const pdfHeightMm = Math.max(
+        80,
+        (canvas.height * pdfWidthMm) / canvas.width
+      );
+
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: [pdfWidthMm, pdfHeightMm],
+      });
+
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidthMm, pdfHeightMm);
+      pdf.save(`${bill.billNumber || 'receipt'}.pdf`);
+    } catch {
+      handlePrint();
+    } finally {
+      setDownloadingPdf(false);
+    }
   };
 
   return (
     <div
+      className="receipt-modal-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(24, 24, 27, 0.65)',
+        backgroundColor: '#F4F4F5',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         padding: '16px',
         zIndex: 1000,
       }}
-      onClick={onClose}
     >
       <div
         style={{
@@ -258,11 +411,13 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
           maxHeight: '90dvh',
           overflowY: 'auto',
           padding: '20px',
-          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.25)',
+          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.12)',
+          border: '1px solid #E4E4E7',
         }}
         onClick={(e) => e.stopPropagation()}
       >
         <div
+          className="no-print"
           style={{
             display: 'flex',
             justifyContent: 'space-between',
@@ -302,6 +457,7 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
         <ThermalReceiptCard bill={bill} settings={settings} />
 
         <div
+          className="no-print"
           style={{
             display: 'flex',
             gap: '10px',
@@ -323,7 +479,26 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
               cursor: 'pointer',
             }}
           >
-            Print / Save PDF
+            Print
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            disabled={downloadingPdf}
+            style={{
+              flex: 1,
+              backgroundColor: '#18181B',
+              color: '#FFFFFF',
+              border: 'none',
+              borderRadius: '10px',
+              padding: '12px 16px',
+              fontSize: '15px',
+              fontWeight: 600,
+              cursor: downloadingPdf ? 'wait' : 'pointer',
+              opacity: downloadingPdf ? 0.7 : 1,
+            }}
+          >
+            {downloadingPdf ? 'Saving PDF...' : 'Download PDF'}
           </button>
         </div>
       </div>
